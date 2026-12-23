@@ -51,10 +51,9 @@ export default async function HomePage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="inline-block rounded-full border border-[var(--renge-lotus)] bg-[var(--renge-lotus-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--tashikani-red-dark)]">
-                      {theme.target_subject} × {theme.target_item}
-                    </span>
-                    <h3 className="mt-2 text-lg font-bold text-[var(--renge-ink)]">{theme.title}</h3>
+                    <h3 className="text-lg font-bold text-[var(--renge-ink)]">
+                      {theme.target_subject}には{theme.target_item}が必要
+                    </h3>
                   </div>
                   <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-[var(--renge-muted)]" />
                 </div>

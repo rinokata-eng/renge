@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { House, User } from 'lucide-react';
+import { House, Lightbulb, User } from 'lucide-react';
 import { TashikaniMascot } from './TashikaniMascot';
 
 export function BottomNav() {
@@ -40,14 +40,12 @@ export function BottomNav() {
           >
             {tab.active ? (
               <div className="flex h-[52px] w-[52px] items-center justify-center rounded-full border-2 border-[var(--tashikani-red)] bg-[var(--renge-lotus-soft)]">
-                {tab.kind === 'home' && <House className="h-6 w-6 text-[var(--tashikani-red)]" strokeWidth={2.5} />}
-                {tab.kind === 'tashikani' && <TashikaniMascot size={36} title="ミツケテ" />}
-                {tab.kind === 'user' && <User className="h-6 w-6 text-[var(--tashikani-red)]" strokeWidth={2.5} />}
+                <TashikaniMascot size={36} title={tab.label} />
               </div>
             ) : (
               <>
                 {tab.kind === 'home' && <House className="h-5 w-5 text-[var(--renge-muted)]" strokeWidth={2} />}
-                {tab.kind === 'tashikani' && <TashikaniMascot size={24} title="ミツケテ" />}
+                {tab.kind === 'tashikani' && <Lightbulb className="h-5 w-5 text-[var(--renge-muted)]" strokeWidth={2} />}
                 {tab.kind === 'user' && <User className="h-5 w-5 text-[var(--renge-muted)]" strokeWidth={2} />}
               </>
             )}
