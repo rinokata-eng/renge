@@ -51,11 +51,11 @@ export default async function HomePage() {
       <header className="flex items-center justify-between">
         <div>
           <p className="text-4xl font-black tracking-wide text-[var(--renge-lotus-deep)]">Renge</p>
-          <h1 className="mt-1 text-xl font-bold text-[var(--renge-ink)]">
+          <h1 className="mt-1 whitespace-nowrap text-[17px] font-bold text-[var(--renge-ink)]">
             ここだけのみんなで作るデータベース
           </h1>
         </div>
-        <TashikaniMascot size={72} className="shrink-0" />
+        <TashikaniMascot size={56} className="shrink-0" />
       </header>
 
       <p className="mt-3 text-sm leading-relaxed text-[var(--renge-muted)]">
