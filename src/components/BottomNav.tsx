@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { House, Lightbulb, User } from 'lucide-react';
 import { TashikaniMascot } from './TashikaniMascot';
@@ -11,6 +12,8 @@ export function BottomNav() {
     pathname.startsWith('/login') ||
     pathname.startsWith('/signup') ||
     pathname.startsWith('/admin') ||
+    pathname.startsWith('/terms') ||
+    pathname.startsWith('/privacy') ||
     pathname.endsWith('/report')
   ) {
     return null;
@@ -26,6 +29,16 @@ export function BottomNav() {
     { href: '/mypage', label: 'マイページ', active: isMypage, kind: 'user' as const },
   ];
   const activeIndex = Math.max(0, tabs.findIndex((t) => t.active));
+  const [moving, setMoving] = useState(false);
+  const prevIndex = useRef(activeIndex);
+  useEffect(() => {
+    if (prevIndex.current !== activeIndex) {
+      prevIndex.current = activeIndex;
+      setMoving(true);
+      const timer = window.setTimeout(() => setMoving(false), 520);
+      return () => window.clearTimeout(timer);
+    }
+  }, [activeIndex]);
 
   return (
     <nav
@@ -45,7 +58,7 @@ export function BottomNav() {
         >
           <div className="flex w-1/3 justify-center">
             <div className="-mt-5 flex h-[52px] w-[52px] items-center justify-center rounded-full border-2 border-[var(--tashikani-red)] bg-[var(--renge-lotus-soft)] shadow-sm">
-              <TashikaniMascot size={36} pose="walk" title="タシカニ" />
+              <TashikaniMascot size={36} pose={moving ? 'walk' : 'sit'} title="タシカニ" />
             </div>
           </div>
         </div>
