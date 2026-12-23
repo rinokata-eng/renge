@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -29,6 +29,38 @@ export function NewRequestFormClient({ userId }: { userId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [flying, setFlying] = useState(false);
   const [submittedTitle, setSubmittedTitle] = useState<string | null>(null);
+  const [existing, setExisting] = useState<{ title: string; href: string; kind: string }[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      const [{ data: themes }, { data: requests }] = await Promise.all([
+        supabase.from('themes').select('slug, target_subject, target_item').eq('is_active', true),
+        supabase.from('requests').select('title').eq('status', 'open').limit(100),
+      ]);
+      setExisting([
+        ...(themes ?? []).map((t) => ({
+          title: `${t.target_subject}には${t.target_item}が必要`,
+          href: `/themes/${t.slug}`,
+          kind: 'ミッケ募集中',
+        })),
+        ...(requests ?? []).map((r) => ({ title: r.title, href: '/requests', kind: 'ミツケテ依頼中' })),
+      ]);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const suggestions = useMemo(() => {
+    const s = subject.trim();
+    const item = neededItem.trim();
+    if (s.length < 2 && item.length < 2) return [];
+    const norm = (v: string) => v.toLowerCase().replace(/[\s・ー]/g, '');
+    return existing
+      .filter((e) => {
+        const t = norm(e.title);
+        return (s.length >= 2 && t.includes(norm(s))) || (item.length >= 2 && t.includes(norm(item)));
+      })
+      .slice(0, 3);
+  }, [subject, neededItem, existing]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -153,6 +185,24 @@ export function NewRequestFormClient({ userId }: { userId: string }) {
           className="w-full rounded-xl border border-[var(--renge-border)] bg-white px-3.5 py-3 text-sm outline-none focus:border-[var(--tashikani-red)]"
         />
       </div>
+      {suggestions.length > 0 && (
+        <div className="rounded-xl border border-[#d6b68a] bg-[#fbf5ec] p-3.5 text-xs text-[#7a5422]">
+          <p className="font-bold">似たミツケテがすでにあるかも</p>
+          <ul className="mt-2 space-y-1.5">
+            {suggestions.map((sug) => (
+              <li key={sug.title}>
+                <Link href={sug.href} className="flex items-center justify-between gap-2 rounded-lg bg-white/80 px-2.5 py-2">
+                  <span className="font-bold text-[var(--renge-ink)]">{sug.title}</span>
+                  <span className="shrink-0 rounded-full bg-[var(--renge-lotus-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--tashikani-red-dark)]">
+                    {sug.kind}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[11px]">同じ内容なら、新しく出さずにそちらへ「たしかに」を押すのがおすすめです。違う内容ならこのまま投稿できます。</p>
+        </div>
+      )}
       <div>
         <label htmlFor="description" className="mb-1 block text-xs font-bold text-[var(--renge-ink)]">
           くわしい説明（任意）

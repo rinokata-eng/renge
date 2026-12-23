@@ -56,6 +56,20 @@ export default async function ThemeDetailPage({
     .order('area', { ascending: true })
     .order('name', { ascending: true });
 
+  const { data: originators } = await supabase
+    .from('theme_originators')
+    .select('user_id')
+    .eq('theme_id', theme.id);
+  let originatorList: { id: string; name: string }[] = [];
+  if (originators && originators.length > 0) {
+    const { data: profiles } = await supabase
+      .from('public_profiles')
+      .select('id, display_name')
+      .in('id', originators.map((o) => o.user_id));
+    const nameMap = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
+    originatorList = originators.map((o) => ({ id: o.user_id, name: nameMap.get(o.user_id) ?? 'ミッケ' }));
+  }
+
   const normalizedShops: ShopWithVerdict[] = (shops ?? []).map((shop) => ({
     ...shop,
     shop_verdict_cache: Array.isArray(shop.shop_verdict_cache)
@@ -77,6 +91,19 @@ export default async function ThemeDetailPage({
         <h1 className="mt-1.5 text-2xl font-bold text-[var(--renge-ink)]">{theme.title}</h1>
         {theme.description && (
           <p className="mt-1.5 text-xs leading-relaxed text-[var(--renge-muted)]">{theme.description}</p>
+        )}
+        {originatorList.length > 0 && (
+          <p className="mt-2 text-xs text-[var(--renge-muted)]">
+            考案：
+            {originatorList.map((o, i) => (
+              <span key={o.id}>
+                {i > 0 && '・'}
+                <Link href={`/mikke/${o.id}`} className="font-bold text-[var(--renge-ink)] underline decoration-[var(--renge-lotus)] underline-offset-2">
+                  {o.name}さん
+                </Link>
+              </span>
+            ))}
+          </p>
         )}
       </header>
 

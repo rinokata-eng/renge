@@ -8,14 +8,29 @@ export const instant = false;
 export default async function HomePage() {
   const supabase = await createClient();
 
-  const [{ data: themes }, { data: shopCounts }] = await Promise.all([
+  const [{ data: themes }, { data: shopCounts }, { data: originators }] = await Promise.all([
     supabase
       .from('themes')
       .select('id, slug, title, target_subject, target_item, description')
       .eq('is_active', true)
       .order('sort_order', { ascending: true }),
     supabase.from('shops').select('theme_id').eq('status', 'published'),
+    supabase.from('theme_originators').select('theme_id, user_id'),
   ]);
+
+  const originatorNames = new Map<string, { id: string; name: string }[]>();
+  if (originators && originators.length > 0) {
+    const { data: profiles } = await supabase
+      .from('public_profiles')
+      .select('id, display_name')
+      .in('id', [...new Set(originators.map((o) => o.user_id))]);
+    const nameMap = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
+    for (const o of originators) {
+      const list = originatorNames.get(o.theme_id) ?? [];
+      list.push({ id: o.user_id, name: nameMap.get(o.user_id) ?? 'ミッケ' });
+      originatorNames.set(o.theme_id, list);
+    }
+  }
 
   const countMap = new Map<string, number>();
   for (const row of shopCounts ?? []) {
@@ -64,6 +79,11 @@ export default async function HomePage() {
                 )}
                 <p className="mt-3 border-t border-[var(--renge-border)] pt-2.5 text-xs font-bold text-[var(--renge-ink)]">
                   登録店舗 {count}件
+                  {(originatorNames.get(theme.id) ?? []).length > 0 && (
+                    <span className="ml-2 font-medium text-[var(--renge-muted)]">
+                      考案：{(originatorNames.get(theme.id) ?? []).map((o) => o.name).join('・')}さん
+                    </span>
+                  )}
                 </p>
               </Link>
             );
