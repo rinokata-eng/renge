@@ -80,7 +80,7 @@ export default async function HomePage() {
                 <Link href={`/themes/${theme.slug}`} className="tap-scale flex items-start justify-between gap-3">
                   <div>
                     <span className="inline-block rounded-full bg-[var(--renge-lotus-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--tashikani-red-dark)]">
-                      {theme.name}DB
+                      {theme.title}DB
                     </span>
                     <h3 className="mt-1.5 text-lg font-bold text-[var(--renge-ink)]">
                       {theme.target_subject}には{theme.target_item}が必要
