@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, MapPin, Search } from 'lucide-react';
+import { ExternalLink, LocateFixed, MapPin, Search } from 'lucide-react';
 import type { ShopWithVerdict } from '@/types/database';
+import { calcDistanceMeters, formatDistance } from '@/lib/geo';
 import { VerdictBadge } from './VerdictBadge';
 
 type FilterKey = 'all' | 'yes' | 'no' | 'unverified' | 'stale';
@@ -24,10 +25,38 @@ interface ShopListClientProps {
 export function ShopListClient({ shops, themeSlug }: ShopListClientProps) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FilterKey>('all');
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  function handleLocate() {
+    setLocationError(null);
+    if (coords) {
+      setCoords(null);
+      return;
+    }
+    if (!navigator.geolocation) {
+      setLocationError('この端末・ブラウザでは位置情報を取得できません。通常表示のままです。');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocating(false);
+        setCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
+      },
+      () => {
+        setLocating(false);
+        setCoords(null);
+        setLocationError('位置情報を取得できませんでした。ブラウザの設定で位置情報を許可してください。通常表示に戻します。');
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+    );
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return shops.filter((shop) => {
+    const base = shops.filter((shop) => {
       const verdict = shop.shop_verdict_cache;
       const status = verdict?.display_status ?? 'unverified';
       const count = verdict?.report_count ?? 0;
@@ -42,7 +71,13 @@ export function ShopListClient({ shops, themeSlug }: ShopListClientProps) {
         shop.address.toLowerCase().includes(q)
       );
     });
-  }, [shops, query, filter]);
+    if (!coords) return base;
+    return [...base].sort((a, b) => {
+      const da = a.lat !== null && a.lng !== null ? calcDistanceMeters(coords.lat, coords.lng, a.lat, a.lng) : Number.POSITIVE_INFINITY;
+      const db = b.lat !== null && b.lng !== null ? calcDistanceMeters(coords.lat, coords.lng, b.lat, b.lng) : Number.POSITIVE_INFINITY;
+      return da - db;
+    });
+  }, [shops, query, filter, coords]);
 
   return (
     <div>
@@ -56,6 +91,25 @@ export function ShopListClient({ shops, themeSlug }: ShopListClientProps) {
           className="w-full rounded-xl border border-[var(--renge-border)] bg-white py-3 pl-10 pr-4 text-sm outline-none focus:border-[var(--tashikani-red)]"
         />
       </div>
+
+      <button
+        type="button"
+        onClick={handleLocate}
+        disabled={locating}
+        className={`tap-scale mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border py-3 text-sm font-bold disabled:opacity-60 ${
+          coords
+            ? 'border-[var(--tashikani-red)] bg-[var(--tashikani-soft)] text-[var(--tashikani-red-dark)]'
+            : 'border-[var(--renge-border)] bg-white text-[var(--renge-ink)]'
+        }`}
+      >
+        <LocateFixed className="h-4 w-4" />
+        {locating ? '現在地を取得中...' : coords ? '近い順を解除する' : '現在地から近い順'}
+      </button>
+      {locationError && (
+        <p className="mt-2 rounded-xl bg-[var(--tashikani-soft)] px-3 py-2 text-xs font-medium text-[var(--tashikani-red-dark)]">
+          {locationError}
+        </p>
+      )}
 
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
         {FILTERS.map((item) => {
@@ -78,7 +132,7 @@ export function ShopListClient({ shops, themeSlug }: ShopListClientProps) {
       </div>
 
       <div className="mt-4 flex items-center justify-between text-xs text-[var(--renge-muted)]">
-        <span>{filtered.length}件のお店</span>
+        <span>{filtered.length}件のお店{coords ? '（現在地から近い順）' : ''}</span>
         <Link href={`/themes/${themeSlug}/shops/new`} className="font-bold text-[var(--tashikani-red)]">
           ＋ お店を追加
         </Link>
@@ -89,6 +143,10 @@ export function ShopListClient({ shops, themeSlug }: ShopListClientProps) {
           const verdict = shop.shop_verdict_cache;
           const reportCount = verdict?.report_count ?? 0;
           const lastConfirmed = verdict?.last_confirmed_at;
+          const distance =
+            coords && shop.lat !== null && shop.lng !== null
+              ? calcDistanceMeters(coords.lat, coords.lng, shop.lat, shop.lng)
+              : null;
           return (
             <li key={shop.id} className="rounded-2xl border border-[var(--renge-border)] bg-white p-4">
               <Link href={`/shops/${shop.id}`} className="block">
@@ -106,7 +164,15 @@ export function ShopListClient({ shops, themeSlug }: ShopListClientProps) {
                     報告 {reportCount}件
                     {lastConfirmed ? ` / 最終確認 ${lastConfirmed}` : ''}
                   </span>
-                  <span className="font-bold text-[var(--tashikani-red)]">くわしく →</span>
+                  {distance !== null ? (
+                    <span className="rounded-full bg-[var(--renge-lotus-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--tashikani-red-dark)]">
+                      現在地から約{formatDistance(distance)}
+                    </span>
+                  ) : coords ? (
+                    <span className="text-[11px]">距離不明</span>
+                  ) : (
+                    <span className="font-bold text-[var(--tashikani-red)]">くわしく →</span>
+                  )}
                 </div>
               </Link>
               {shop.google_maps_url && (

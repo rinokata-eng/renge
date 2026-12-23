@@ -4,6 +4,7 @@ import { useMemo, useState} from 'react';
 import Link from 'next/link';
 import { useRouter} from 'next/navigation';
 import { createClient} from '@/lib/supabase/client';
+import { extractLatLngFromMapsUrl } from '@/lib/geo';
 
 export interface ExistingShopRef {
 id: string;
@@ -96,6 +97,8 @@ name: name.trim(),
 area: area.trim(),
 address: address.trim(),
 google_maps_url: mapsUrl || null,
+lat: extractLatLngFromMapsUrl(mapsUrl)?.lat ?? null,
+lng: extractLatLngFromMapsUrl(mapsUrl)?.lng ?? null,
 status: 'published',
 created_by: userId,
 })

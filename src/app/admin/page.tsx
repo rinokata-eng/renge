@@ -17,13 +17,15 @@ export default async function AdminPage() {
   const supabase = await createClient();
   const isAdmin = ctx.role === 'admin';
 
-  const [profilesRes, themesRes, shopsRes, reportsRes, requestsRes, themesListRes, shopsListRes, reportsListRes, requestsListRes] =
+  const [profilesRes, themesRes, shopsRes, reportsRes, requestsRes, offtopicRes, pendingRes, themesListRes, shopsListRes, reportsListRes, requestsListRes] =
     await Promise.all([
       supabase.from('profiles').select('*', { count: 'exact', head: true }),
       supabase.from('themes').select('*', { count: 'exact', head: true }),
       supabase.from('shops').select('*', { count: 'exact', head: true }),
       supabase.from('reports').select('*', { count: 'exact', head: true }),
       supabase.from('requests').select('*', { count: 'exact', head: true }),
+      supabase.from('shop_offtopic_reports').select('*', { count: 'exact', head: true }),
+      supabase.from('shops').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
       supabase.from('themes').select('id, slug, title, is_active, sort_order').order('sort_order', { ascending: true }),
       supabase.from('shops').select('id, name, area, status, themes ( title )').order('created_at', { ascending: false }).limit(30),
       supabase.from('reports').select('id, verdict, comment, observed_at, status, shop_id, shops ( name )').order('created_at', { ascending: false }).limit(30),
@@ -36,6 +38,8 @@ export default async function AdminPage() {
     { label: '店舗数', value: shopsRes.count ?? 0 },
     { label: '報告数', value: reportsRes.count ?? 0 },
     { label: 'ミツケテ数', value: requestsRes.count ?? 0 },
+    { label: '対象外報告', value: offtopicRes.count ?? 0 },
+    { label: '確認待ち店舗', value: pendingRes.count ?? 0 },
   ];
   const cardClass = 'rounded-2xl border border-[var(--renge-border)] bg-white p-4';
   const sectionTitleClass = 'text-sm font-bold text-[var(--renge-ink)]';

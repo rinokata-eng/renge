@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import type { ShopVerdictSummary } from '@/types/database';
 import { VerdictBadge } from '@/components/VerdictBadge';
 import { TashikaniMascot } from '@/components/TashikaniMascot';
+import { OfftopicReportButton } from '@/components/OfftopicReportButton';
 
 export const instant = false;
 
@@ -156,6 +157,10 @@ export default async function ShopDetailPage({
             </p>
           )}
         </div>
+      </section>
+
+      <section className="mt-6">
+        <OfftopicReportButton shopId={shop.id} />
       </section>
 
       <div className="fixed bottom-[76px] left-0 right-0 z-30 mx-auto max-w-md px-5">

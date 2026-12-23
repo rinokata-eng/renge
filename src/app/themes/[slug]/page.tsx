@@ -37,6 +37,8 @@ export default async function ThemeDetailPage({
       address,
       google_maps_url,
       google_place_id,
+      lat,
+      lng,
       status,
       created_at,
       shop_verdict_cache (
