@@ -10,6 +10,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next') ?? '/mypage';
   const callbackError = searchParams.get('error');
+  const notice = searchParams.get('notice');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -48,7 +49,16 @@ function LoginForm() {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
       <section className="rounded-3xl border border-[var(--renge-border)] bg-[var(--renge-surface)] p-6 shadow-sm">
         <p className="text-sm font-semibold text-[var(--renge-lotus-deep)]">Renge</p>
-        <h1 className="mt-2 text-2xl font-bold">ログイン</h1>
+        <h1 className="mt-2 text-2xl font-bold">おかえり、ミッケ</h1>
+
+        {notice === 'maybe_confirmed' && (
+          <div className="mt-4 rounded-xl border border-[var(--renge-lotus)] bg-[var(--renge-lotus-soft)] p-3 text-xs leading-relaxed">
+            <p className="font-bold">メール確認は完了している可能性があります</p>
+            <p className="mt-1 text-[var(--renge-muted)]">
+              メールアプリの先読み機能などで確認リンクが使用済み表示になることがあります。まずはそのままログインをお試しください。
+            </p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <label className="block">

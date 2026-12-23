@@ -1,0 +1,86 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { createClient } from '@/lib/supabase/server';
+import type { ShopWithVerdict } from '@/types/database';
+import { ShopListClient } from '@/components/ShopListClient';
+
+export const instant = false;
+
+export default async function ThemeDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: theme } = await supabase
+    .from('themes')
+    .select('id, slug, title, target_subject, target_item, description')
+    .eq('slug', slug)
+    .eq('is_active', true)
+    .single();
+
+  if (!theme) {
+    notFound();
+  }
+
+  const { data: shops } = await supabase
+    .from('shops')
+    .select(
+      `
+      id,
+      theme_id,
+      name,
+      area,
+      address,
+      google_maps_url,
+      google_place_id,
+      status,
+      created_at,
+      shop_verdict_cache (
+        yes_pct,
+        no_pct,
+        report_count,
+        last_confirmed_at,
+        is_stale,
+        display_status
+      )
+    `
+    )
+    .eq('theme_id', theme.id)
+    .eq('status', 'published')
+    .order('area', { ascending: true })
+    .order('name', { ascending: true });
+
+  const normalizedShops: ShopWithVerdict[] = (shops ?? []).map((shop) => ({
+    ...shop,
+    shop_verdict_cache: Array.isArray(shop.shop_verdict_cache)
+      ? (shop.shop_verdict_cache[0] ?? null)
+      : shop.shop_verdict_cache,
+  }));
+
+  return (
+    <main className="mx-auto min-h-screen max-w-md px-5 pb-28 pt-5">
+      <Link href="/" className="inline-flex items-center gap-1 text-xs font-bold text-[var(--renge-muted)]">
+        <ArrowLeft className="h-4 w-4" />
+        テーマ一覧へ
+      </Link>
+
+      <header className="mt-3">
+        <span className="inline-block rounded-full border border-[var(--renge-lotus)] bg-[var(--renge-lotus-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--tashikani-red-dark)]">
+          {theme.target_subject} × {theme.target_item}
+        </span>
+        <h1 className="mt-1.5 text-2xl font-bold text-[var(--renge-ink)]">{theme.title}</h1>
+        {theme.description && (
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--renge-muted)]">{theme.description}</p>
+        )}
+      </header>
+
+      <section className="mt-5">
+        <ShopListClient shops={normalizedShops} themeSlug={theme.slug} />
+      </section>
+    </main>
+  );
+}
