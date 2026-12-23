@@ -32,7 +32,7 @@ export default async function MyPage({
     redirect('/login?next=/mypage');
   }
 
-  const [{ data: profile }, { data: transactions }] = await Promise.all([
+  const [{ data: profile }, { data: transactions }, { data: myReports }] = await Promise.all([
     supabase
       .from('profiles')
       .select('display_name, role, token_balance, lifetime_tokens, created_at')
@@ -44,6 +44,12 @@ export default async function MyPage({
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(30),
+    supabase
+      .from('reports')
+      .select('id, verdict, observed_at, observed_date_type, comment, created_at, shop_id, shops ( name, area )')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(20),
   ]);
 
   const tokenTransactions = (transactions ?? []) as TokenTransaction[];
@@ -117,6 +123,50 @@ export default async function MyPage({
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="mt-6 rounded-3xl border border-[var(--renge-border)] bg-[var(--renge-surface)] p-6 shadow-sm">
+        <h2 className="text-xl font-bold">自分の報告履歴</h2>
+        <div className="mt-4 space-y-2.5">
+          {myReports && myReports.length > 0 ? (
+            myReports.map((r) => {
+              const shop = Array.isArray(r.shops) ? r.shops[0] : r.shops;
+              return (
+                <Link
+                  key={r.id}
+                  href={`/shops/${r.shop_id}`}
+                  className="tap-scale block rounded-2xl border border-[var(--renge-border)] bg-white p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold">{shop?.name ?? 'お店'}</p>
+                      <p className="text-[11px] text-[var(--renge-muted)]">
+                        {shop?.area ? `${shop.area} / ` : ''}
+                        {r.observed_date_type === 'approx'
+                          ? `わりと最近（${r.observed_at}頃）`
+                          : r.observed_at}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        r.verdict === 'yes'
+                          ? 'bg-[var(--tashikani-soft)] text-[var(--tashikani-red-dark)]'
+                          : 'bg-[#f4f1f2] text-[#4c4447]'
+                      }`}
+                    >
+                      {r.verdict === 'yes' ? 'あった' : 'なかった'}
+                    </span>
+                  </div>
+                  {r.comment && (
+                    <p className="mt-2 text-xs leading-relaxed text-[var(--renge-muted)]">{r.comment}</p>
+                  )}
+                </Link>
+              );
+            })
+          ) : (
+            <p className="text-sm text-[var(--renge-muted)]">まだ報告はありません。</p>
+          )}
+        </div>
       </section>
     </main>
   );
