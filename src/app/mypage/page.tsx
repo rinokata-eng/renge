@@ -1,0 +1,123 @@
+export const instant = false;
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import SignOutButton from '@/components/SignOutButton';
+import { formatTokenDelta, formatTokens, TOKEN_REASON_LABELS } from '@/lib/tokens';
+import type { TokenTransaction } from '@/types/database';
+
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat('ja-JP', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(value));
+}
+
+export default async function MyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ welcome?: string }>;
+}) {
+  const params = await searchParams;
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect('/login?next=/mypage');
+  }
+
+  const [{ data: profile }, { data: transactions }] = await Promise.all([
+    supabase
+      .from('profiles')
+      .select('display_name, role, token_balance, lifetime_tokens, created_at')
+      .eq('id', user.id)
+      .single(),
+    supabase
+      .from('token_transactions')
+      .select('id, amount, reason, ref_type, ref_id, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(30),
+  ]);
+
+  const tokenTransactions = (transactions ?? []) as TokenTransaction[];
+
+  return (
+    <main className="mx-auto w-full max-w-2xl px-5 py-8 pb-28">
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold text-[var(--renge-lotus-deep)]">Renge</p>
+          <h1 className="mt-1 text-3xl font-bold">マイページ</h1>
+        </div>
+        <SignOutButton />
+      </header>
+
+      {params.welcome === '1' && (
+        <section className="mt-6 rounded-3xl bg-[var(--renge-lotus-soft)] p-5">
+          <h2 className="font-bold">ミッケ登録が完了しました！</h2>
+          <p className="mt-2 text-sm leading-relaxed">
+            登録特典として50億トークンが付与されています。
+          </p>
+        </section>
+      )}
+
+      <section className="mt-6 rounded-3xl border border-[var(--renge-border)] bg-[var(--renge-surface)] p-6 shadow-sm">
+        <p className="text-sm text-[var(--renge-muted)]">ミッケ名</p>
+        <h2 className="mt-1 text-2xl font-bold">{profile?.display_name ?? 'ミッケ'}</h2>
+        <p className="mt-1 text-sm text-[var(--renge-muted)]">{user.email}</p>
+
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-[var(--renge-lotus-soft)] p-4">
+            <p className="text-xs font-semibold text-[var(--renge-muted)]">保有トークン</p>
+            <p className="mt-1 text-xl font-bold">
+              {formatTokens(profile?.token_balance ?? 0)}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[var(--renge-lotus-soft)] p-4">
+            <p className="text-xs font-semibold text-[var(--renge-muted)]">累計獲得</p>
+            <p className="mt-1 text-xl font-bold">
+              {formatTokens(profile?.lifetime_tokens ?? 0)}
+            </p>
+          </div>
+        </div>
+
+        <Link
+          href="/"
+          className="tap-scale mt-6 block rounded-2xl bg-[var(--renge-lotus-deep)] py-3 text-center font-bold text-white"
+        >
+          データベースを見る
+        </Link>
+      </section>
+
+      <section className="mt-6 rounded-3xl border border-[var(--renge-border)] bg-[var(--renge-surface)] p-6 shadow-sm">
+        <h2 className="text-xl font-bold">トークン履歴</h2>
+
+        {tokenTransactions.length === 0 ? (
+          <p className="mt-4 text-sm text-[var(--renge-muted)]">まだ履歴がありません。</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-[var(--renge-border)]">
+            {tokenTransactions.map((tx) => (
+              <li key={tx.id} className="flex items-center justify-between gap-4 py-3">
+                <div>
+                  <p className="font-semibold">
+                    {TOKEN_REASON_LABELS[tx.reason] ?? tx.reason}
+                  </p>
+                  <p className="text-xs text-[var(--renge-muted)]">
+                    {formatDate(tx.created_at)}
+                  </p>
+                </div>
+                <p className="shrink-0 font-bold">{formatTokenDelta(tx.amount)}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}

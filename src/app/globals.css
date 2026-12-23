@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+:root {
+  --renge-bg: #fffbfc;
+  --renge-surface: #ffffff;
+  --renge-lotus-soft: #fdf0f3;
+  --renge-lotus: #f9d8e0;
+  --renge-lotus-deep: #d97a93;
+  --renge-ink: #2b2426;
+  --renge-muted: #6f6266;
+  --renge-border: #eddde1;
+  --tashikani-red: #d94336;
+  --tashikani-red-dark: #b63226;
+  --tashikani-soft: #fdebe9;
+}
+
+html, body {
+  background-color: var(--renge-bg);
+  color: var(--renge-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer utilities {
+  .tap-scale { transition: transform 120ms ease; }
+  .tap-scale:active { transform: scale(0.96); }
+}
