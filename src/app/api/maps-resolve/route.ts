@@ -15,7 +15,12 @@ function splitAddressAndName(q: string): { name: string | null; address: string 
   const m = q.match(/^(〒\d{3}-\d{4}\s*)?(.+?[0-9０-９]+\s*丁目\s*[0-9０-９]+(?:\s*[-−ー]\s*[0-9０-９]+)?)\s+(.+)$/);
   if (!m) return { name: null, address: null, area: null };
   const address = m[2].replace(/\s+/g, '');
-  const rest = m[3].trim();
+  let rest = m[3].trim();
+  // Drop a leading building name token, e.g. 土佐堀ビューハイツ らーめん つけ麺 いちよし
+  const tokens = rest.split(/\s+/);
+  if (tokens.length > 1 && /(ハイツ|ビル|マンション|コーポ|館|タワー|プラザ|センター|モール|アパート|荘|邸|家屋)$/.test(tokens[0])) {
+    rest = tokens.slice(1).join(' ');
+  }
   const areaMatch = address.match(/区([^0-9０-９]+?)[0-9０-９]+\s*丁目/) ?? address.match(/市([^0-9０-９]+?)[0-9０-９]+\s*丁目/);
   return { name: rest, address, area: areaMatch ? areaMatch[1] : null };
 }
