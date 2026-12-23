@@ -95,10 +95,13 @@ export async function POST(request: Request) {
     // Fall back to parsing the pasted URL itself.
   }
 
+  // If the pasted text includes a name line before the URL (share-sheet text), prefer it.
+  const beforeUrl = input.slice(0, input.indexOf(urlMatch[0])).trim().split('\n').map((l) => l.trim()).filter(Boolean);
+  const pastedName = beforeUrl.length > 0 ? beforeUrl[beforeUrl.length - 1] : null;
   const parsed = parseMapsUrl(finalUrl);
   const fallback = parseMapsUrl(target.toString());
   return NextResponse.json({
-    name: parsed.name ?? fallback.name,
+    name: pastedName ?? parsed.name ?? fallback.name,
     address: parsed.address ?? fallback.address,
     area: parsed.area ?? fallback.area,
     lat: parsed.lat ?? fallback.lat,
