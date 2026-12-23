@@ -17,7 +17,7 @@ export default async function ThemeDetailPage({
 
   const { data: theme } = await supabase
     .from('themes')
-    .select('id, slug, title, target_subject, target_item, description')
+    .select('*')
     .eq('slug', slug)
     .eq('is_active', true)
     .single();
@@ -108,7 +108,7 @@ export default async function ThemeDetailPage({
       </header>
 
       <section className="mt-5">
-        <ShopListClient shops={normalizedShops} themeSlug={theme.slug} />
+        <ShopListClient shops={normalizedShops} themeSlug={theme.slug} targetType={(theme as { target_type?: string }).target_type || 'お店'} />
       </section>
     </main>
   );

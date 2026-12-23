@@ -22,7 +22,7 @@ export default async function NewShopPage({
 
   const { data: theme } = await supabase
     .from('themes')
-    .select('id, slug, title')
+    .select('*')
     .eq('slug', slug)
     .eq('is_active', true)
     .single();
@@ -47,7 +47,7 @@ export default async function NewShopPage({
       </Link>
       <header className="mt-3">
         <p className="text-xs font-bold text-[var(--renge-lotus-deep)]">{theme.title}</p>
-        <h1 className="mt-0.5 text-2xl font-bold text-[var(--renge-ink)]">お店を追加する</h1>
+        <h1 className="mt-0.5 text-2xl font-bold text-[var(--renge-ink)]">{(theme as { target_type?: string }).target_type || 'お店'}を追加する</h1>
         <p className="mt-1 text-xs text-[var(--renge-muted)]">
           入力すると、登録済みのお店と重複していないか自動で確認します。
         </p>

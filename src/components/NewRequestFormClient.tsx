@@ -23,6 +23,9 @@ export function NewRequestFormClient({ userId }: { userId: string }) {
   const supabase = createClient();
   const router = useRouter();
   const [subject, setSubject] = useState('');
+  const TARGET_TYPES = ['お店', '駅', '公園', '学校', '病院', '施設', '商品'];
+  const [targetType, setTargetType] = useState('お店');
+  const [customTargetType, setCustomTargetType] = useState('');
   const [neededItem, setNeededItem] = useState('');
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
@@ -74,13 +77,25 @@ export function NewRequestFormClient({ userId }: { userId: string }) {
     setLoading(true);
     const title = `${s}には${item}が必要`;
     try {
-      const { error: insertError } = await supabase.from('requests').insert({
+      const chosenType = (targetType === 'その他' ? customTargetType.trim() : targetType) || 'お店';
+      let { error: insertError } = await supabase.from('requests').insert({
         user_id: userId,
         title,
         description: description.trim() || null,
         status: 'open',
         tashikani_count: 0,
+        target_type: chosenType,
       });
+      if (insertError) {
+        // Fallback until the target_type column migration is applied.
+        ({ error: insertError } = await supabase.from('requests').insert({
+          user_id: userId,
+          title,
+          description: description.trim() || null,
+          status: 'open',
+          tashikani_count: 0,
+        }));
+      }
       if (insertError) {
         setError('依頼の投稿に失敗しました。時間をおいて再度お試しください。');
         return;
@@ -153,6 +168,38 @@ export function NewRequestFormClient({ userId }: { userId: string }) {
         <p className="text-xs font-bold text-[var(--tashikani-red-dark)]">プレビュー</p>
         <p className="mt-1 text-base font-bold text-[var(--renge-ink)]">
           {subject.trim() || '〇〇'}には{neededItem.trim() || '〇〇'}が必要
+        </p>
+      </div>
+      <div>
+        <p className="mb-1.5 text-xs font-bold text-[var(--renge-ink)]">何のDB？</p>
+        <div className="flex flex-wrap gap-1.5">
+          {[...TARGET_TYPES, 'その他'].map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTargetType(t)}
+              className={`tap-scale rounded-full border px-3 py-1.5 text-xs font-bold ${
+                targetType === t
+                  ? 'border-[var(--tashikani-red)] bg-[var(--tashikani-red)] text-white'
+                  : 'border-[var(--renge-border)] bg-white text-[var(--renge-muted)]'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        {targetType === 'その他' && (
+          <input
+            type="text"
+            maxLength={10}
+            value={customTargetType}
+            onChange={(e) => setCustomTargetType(e.target.value)}
+            placeholder="例：自動販売機、展望台、銭湯"
+            className="mt-2 w-full rounded-xl border border-[var(--renge-border)] bg-white px-3.5 py-3 text-sm outline-none focus:border-[var(--tashikani-red)]"
+          />
+        )}
+        <p className="mt-1.5 text-[11px] text-[var(--renge-muted)]">
+          テーマ化されると「登録{(targetType === 'その他' ? customTargetType.trim() : targetType) || 'お店'}」「{(targetType === 'その他' ? customTargetType.trim() : targetType) || 'お店'}を追加」のように表示されます。
         </p>
       </div>
       <div>

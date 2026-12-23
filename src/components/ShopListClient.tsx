@@ -20,9 +20,10 @@ const FILTERS: { key: FilterKey; label: string }[] = [
 interface ShopListClientProps {
   shops: ShopWithVerdict[];
   themeSlug: string;
+  targetType?: string;
 }
 
-export function ShopListClient({ shops, themeSlug }: ShopListClientProps) {
+export function ShopListClient({ shops, themeSlug, targetType = 'お店' }: ShopListClientProps) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FilterKey>('all');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -134,7 +135,7 @@ export function ShopListClient({ shops, themeSlug }: ShopListClientProps) {
       <div className="mt-4 flex items-center justify-between text-xs text-[var(--renge-muted)]">
         <span>{filtered.length}件のお店{coords ? '（現在地から近い順）' : ''}</span>
         <Link href={`/themes/${themeSlug}/shops/new`} className="font-bold text-[var(--tashikani-red)]">
-          ＋ お店を追加
+          ＋ {targetType}を追加
         </Link>
       </div>
 

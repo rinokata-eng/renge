@@ -13,7 +13,7 @@ export default async function HomePage() {
   const [{ data: themes }, { data: shopCounts }, { data: originators }, { data: themeTashikanis }] = await Promise.all([
     supabase
       .from('themes')
-      .select('id, slug, title, target_subject, target_item, description')
+      .select('*')
       .eq('is_active', true)
       .order('sort_order', { ascending: true }),
     supabase.from('shops').select('theme_id').eq('status', 'published'),
@@ -95,7 +95,7 @@ export default async function HomePage() {
                 )}
                 <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--renge-border)] pt-2.5">
                 <p className="text-xs font-bold text-[var(--renge-ink)]">
-                  登録店舗 {count}件
+                  登録{(theme as { target_type?: string }).target_type || 'お店'} {count}件
                   {(originatorNames.get(theme.id) ?? []).length > 0 && (
                     <span className="ml-2 font-medium text-[var(--renge-muted)]">
                       考案：{(originatorNames.get(theme.id) ?? []).map((o) => o.name).join('・')}さん
