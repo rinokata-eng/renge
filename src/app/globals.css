@@ -21,8 +21,11 @@ html, body {
 }
 
 @layer utilities {
-  .tap-scale { transition: transform 120ms ease; }
-  .tap-scale:active { transform: scale(0.96); }
+  .tap-scale { transition: transform 100ms ease, opacity 100ms ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .tap-scale:active { transform: scale(0.94); opacity: 0.75; }
+  a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:active { transform: scale(0.96); }
+  button { transition: transform 100ms ease, opacity 100ms ease; }
 }
 
 

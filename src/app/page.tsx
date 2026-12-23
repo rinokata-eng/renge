@@ -2,13 +2,15 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { TashikaniMascot } from '@/components/TashikaniMascot';
+import { ThemeTashikaniButton } from '@/components/ThemeTashikaniButton';
 
 export const instant = false;
 
 export default async function HomePage() {
   const supabase = await createClient();
 
-  const [{ data: themes }, { data: shopCounts }, { data: originators }] = await Promise.all([
+  const { data: { user } } = await supabase.auth.getUser();
+  const [{ data: themes }, { data: shopCounts }, { data: originators }, { data: themeTashikanis }] = await Promise.all([
     supabase
       .from('themes')
       .select('id, slug, title, target_subject, target_item, description')
@@ -16,7 +18,14 @@ export default async function HomePage() {
       .order('sort_order', { ascending: true }),
     supabase.from('shops').select('theme_id').eq('status', 'published'),
     supabase.from('theme_originators').select('theme_id, user_id'),
+    supabase.from('theme_tashikanis').select('theme_id, user_id'),
   ]);
+  const tashikaniCount = new Map<string, number>();
+  const myTashikani = new Set<string>();
+  for (const row of themeTashikanis ?? []) {
+    tashikaniCount.set(row.theme_id, (tashikaniCount.get(row.theme_id) ?? 0) + 1);
+    if (user && row.user_id === user.id) myTashikani.add(row.theme_id);
+  }
 
   const originatorNames = new Map<string, { id: string; name: string }[]>();
   if (originators && originators.length > 0) {
@@ -59,25 +68,25 @@ export default async function HomePage() {
           {(themes ?? []).map((theme) => {
             const count = countMap.get(theme.id) ?? 0;
             return (
-              <Link
+              <div
                 key={theme.id}
-                href={`/themes/${theme.slug}`}
-                className="tap-scale block rounded-2xl border border-[var(--renge-border)] bg-white p-5"
+                className="rounded-2xl border border-[var(--renge-border)] bg-white p-5"
               >
-                <div className="flex items-start justify-between gap-3">
+                <Link href={`/themes/${theme.slug}`} className="tap-scale flex items-start justify-between gap-3">
                   <div>
                     <h3 className="text-lg font-bold text-[var(--renge-ink)]">
                       {theme.target_subject}には{theme.target_item}が必要
                     </h3>
                   </div>
                   <ChevronRight className="mt-1 h-5 w-5 shrink-0 text-[var(--renge-muted)]" />
-                </div>
+                </Link>
                 {theme.description && (
                   <p className="mt-2 text-xs leading-relaxed text-[var(--renge-muted)]">
                     {theme.description}
                   </p>
                 )}
-                <p className="mt-3 border-t border-[var(--renge-border)] pt-2.5 text-xs font-bold text-[var(--renge-ink)]">
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--renge-border)] pt-2.5">
+                <p className="text-xs font-bold text-[var(--renge-ink)]">
                   登録店舗 {count}件
                   {(originatorNames.get(theme.id) ?? []).length > 0 && (
                     <span className="ml-2 font-medium text-[var(--renge-muted)]">
@@ -85,7 +94,14 @@ export default async function HomePage() {
                     </span>
                   )}
                 </p>
-              </Link>
+                <ThemeTashikaniButton
+                  themeId={theme.id}
+                  initialCount={tashikaniCount.get(theme.id) ?? 0}
+                  initialPressed={myTashikani.has(theme.id)}
+                  loggedIn={!!user}
+                />
+                </div>
+              </div>
             );
           })}
         </div>
