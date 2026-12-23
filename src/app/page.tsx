@@ -61,6 +61,11 @@ export default async function HomePage() {
       <p className="mt-3 text-sm leading-relaxed text-[var(--renge-muted)]">
         「これにはアレが必要なのに、調べても出てこない」という困ったをみんなでミツケテ解決する、データベース化プラットフォームです。
       </p>
+      <p className="mt-2 text-xs">
+        <Link href="/about" className="font-bold text-[var(--tashikani-red-dark)] underline">
+          Renge（レンゲ）とは？ ミッケ・ミツケテ・タシカニの説明はこちら
+        </Link>
+      </p>
 
       <section className="mt-6">
         <div className="flex items-baseline justify-between"><h2 className="text-sm font-bold text-[var(--renge-ink)]">ミッケ募集中のミツケテ</h2><span className="text-[11px] text-[var(--renge-muted)]">報告を集めているテーマ</span></div>
