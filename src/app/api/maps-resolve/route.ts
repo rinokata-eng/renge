@@ -16,7 +16,7 @@ function splitAddressAndName(q: string): { name: string | null; address: string 
   if (!m) return { name: null, address: null, area: null };
   const address = m[2].replace(/\s+/g, '');
   const rest = m[3].trim();
-  const areaMatch = address.match(/(?:区|市)([^0-9０-９]+?)[0-9０-９]+\s*丁目/);
+  const areaMatch = address.match(/区([^0-9０-９]+?)[0-9０-９]+\s*丁目/) ?? address.match(/市([^0-9０-９]+?)[0-9０-９]+\s*丁目/);
   return { name: rest, address, area: areaMatch ? areaMatch[1] : null };
 }
 
