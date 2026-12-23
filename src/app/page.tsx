@@ -39,7 +39,7 @@ export default async function HomePage() {
       </p>
 
       <section className="mt-6">
-        <div className="flex items-baseline justify-between"><h2 className="text-sm font-bold text-[var(--renge-ink)]">さがす（できたDB）</h2><span className="text-[11px] text-[var(--renge-muted)]">今すぐ調べられるテーマ</span></div>
+        <div className="flex items-baseline justify-between"><h2 className="text-sm font-bold text-[var(--renge-ink)]">ミッケ募集中のミツケテ</h2><span className="text-[11px] text-[var(--renge-muted)]">報告を集めているテーマ</span></div>
         <div className="mt-2.5 space-y-3">
           {(themes ?? []).map((theme) => {
             const count = countMap.get(theme.id) ?? 0;
@@ -80,7 +80,7 @@ export default async function HomePage() {
               ミツケテ（次のDB候補を提案する）
             </h2>
             <p className="mt-0.5 text-xs text-[var(--renge-muted)]">
-              「たしかに」が多く集まったアイデアは、上の「さがす」の正式テーマに昇格します。
+              「たしかに」が多く集まったアイデアは、上の正式テーマに昇格します。
             </p>
           </div>
         </div>

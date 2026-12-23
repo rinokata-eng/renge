@@ -45,7 +45,7 @@ export default async function RequestsPage() {
           <p className="text-xs font-bold tracking-[0.16em] text-[var(--renge-lotus-deep)]">Renge / テーマ提案</p>
           <h1 className="mt-0.5 text-2xl font-bold text-[var(--renge-ink)]">ミツケテ</h1>
           <p className="mt-1 text-xs leading-relaxed text-[var(--renge-muted)]">
-            これからデータベース化してほしい「〇〇には〇〇が必要」を募る場所。「たしかに」が集まると「さがす」のテーマに昇格します。
+            これからデータベース化してほしい「〇〇には〇〇が必要」を募る場所。「たしかに」が集まると正式テーマに昇格します。
           </p>
         </div>
         <TashikaniMascot size={48} className="shrink-0" />

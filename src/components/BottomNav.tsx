@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, User } from 'lucide-react';
+import { House, User } from 'lucide-react';
 import { TashikaniMascot } from './TashikaniMascot';
 
 export function BottomNav() {
@@ -21,8 +21,8 @@ export function BottomNav() {
   const isMypage = pathname.startsWith('/mypage') || pathname.startsWith('/mikke');
 
   const tabs = [
-    { href: '/', label: 'さがす', active: isHome, kind: 'search' as const },
     { href: '/requests', label: 'ミツケテ', active: isRequests, kind: 'tashikani' as const },
+    { href: '/', label: 'ホーム', active: isHome, kind: 'home' as const },
     { href: '/mypage', label: 'マイページ', active: isMypage, kind: 'user' as const },
   ];
 
@@ -40,13 +40,13 @@ export function BottomNav() {
           >
             {tab.active ? (
               <div className="flex h-[52px] w-[52px] items-center justify-center rounded-full border-2 border-[var(--tashikani-red)] bg-[var(--renge-lotus-soft)]">
-                {tab.kind === 'search' && <Search className="h-6 w-6 text-[var(--tashikani-red)]" strokeWidth={2.5} />}
+                {tab.kind === 'home' && <House className="h-6 w-6 text-[var(--tashikani-red)]" strokeWidth={2.5} />}
                 {tab.kind === 'tashikani' && <TashikaniMascot size={36} title="ミツケテ" />}
                 {tab.kind === 'user' && <User className="h-6 w-6 text-[var(--tashikani-red)]" strokeWidth={2.5} />}
               </div>
             ) : (
               <>
-                {tab.kind === 'search' && <Search className="h-5 w-5 text-[var(--renge-muted)]" strokeWidth={2} />}
+                {tab.kind === 'home' && <House className="h-5 w-5 text-[var(--renge-muted)]" strokeWidth={2} />}
                 {tab.kind === 'tashikani' && <TashikaniMascot size={24} title="ミツケテ" />}
                 {tab.kind === 'user' && <User className="h-5 w-5 text-[var(--renge-muted)]" strokeWidth={2} />}
               </>
