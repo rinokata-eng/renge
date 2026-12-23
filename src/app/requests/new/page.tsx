@@ -21,7 +21,7 @@ export default async function NewRequestPage() {
         ミツケテ一覧へ戻る
       </Link>
       <header className="mt-3">
-        <p className="text-xs font-bold text-[var(--renge-lotus-deep)]">MITSUKETE</p>
+        <p className="text-xs font-bold text-[var(--renge-lotus-deep)]">Renge / テーマ提案</p>
         <h1 className="mt-0.5 text-2xl font-bold text-[var(--renge-ink)]">ミツケテ依頼を出す</h1>
         <p className="mt-1 text-xs text-[var(--renge-muted)]">
           データベース化してほしい組み合わせをみんなに投げかけよう。

@@ -26,7 +26,7 @@ export default async function HomePage() {
     <main className="mx-auto min-h-screen max-w-md px-5 pb-28 pt-6">
       <header className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-bold tracking-[0.18em] text-[var(--renge-lotus-deep)]">RENGE</p>
+          <p className="text-xs font-bold tracking-[0.18em] text-[var(--renge-lotus-deep)]">Renge</p>
           <h1 className="mt-0.5 text-2xl font-bold text-[var(--renge-ink)]">
             必要なものだけ、すくい上げる。
           </h1>
@@ -35,11 +35,11 @@ export default async function HomePage() {
       </header>
 
       <p className="mt-3 text-sm leading-relaxed text-[var(--renge-muted)]">
-        「これにはアレが必要なのに、調べても出てこない」をミッケみんなで集めるデータベースです。
+        「これにはアレが必要なのに、調べても出てこない」という困ったをみんなでミツケテ解決する、データベース化プラットフォームです。
       </p>
 
       <section className="mt-6">
-        <h2 className="text-xs font-bold tracking-wider text-[var(--renge-muted)]">テーマ一覧</h2>
+        <div className="flex items-baseline justify-between"><h2 className="text-sm font-bold text-[var(--renge-ink)]">さがす（できたDB）</h2><span className="text-[11px] text-[var(--renge-muted)]">今すぐ調べられるテーマ</span></div>
         <div className="mt-2.5 space-y-3">
           {(themes ?? []).map((theme) => {
             const count = countMap.get(theme.id) ?? 0;
@@ -77,10 +77,10 @@ export default async function HomePage() {
           <TashikaniMascot size={40} className="shrink-0" />
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-bold text-[var(--renge-ink)]">
-              次に調べてほしいテーマがある？
+              ミツケテ（次のDB候補を提案する）
             </h2>
             <p className="mt-0.5 text-xs text-[var(--renge-muted)]">
-              「ミツケテ」に依頼を出すと、みんなの「たしかに」が集まります。
+              「たしかに」が多く集まったアイデアは、上の「さがす」の正式テーマに昇格します。
             </p>
           </div>
         </div>
@@ -88,7 +88,7 @@ export default async function HomePage() {
           href="/requests"
           className="tap-scale mt-3 block w-full rounded-xl bg-[var(--tashikani-red)] py-3 text-center text-sm font-bold text-white"
         >
-          ミツケテを見る
+          みんなのミツケテを見る
         </Link>
       </section>
     </main>

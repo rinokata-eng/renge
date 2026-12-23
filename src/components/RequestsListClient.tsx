@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Volume2, VolumeX } from 'lucide-react';
+import { Plus, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { formatTokenDelta } from '@/lib/tokens';
 import { getSoundEnabled, playTashikaniVoice, setSoundEnabled } from '@/lib/sound';
@@ -35,6 +35,7 @@ export function RequestsListClient({
   const [items, setItems] = useState<RequestCardItem[]>(initialRequests);
   const [soundOn, setSoundOn] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [poseMap, setPoseMap] = useState<Record<string, PoseState>>({});
   const [fxMap, setFxMap] = useState<Record<string, number>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -89,6 +90,25 @@ export function RequestsListClient({
     }
   }
 
+  async function handleDelete(item: RequestCardItem) {
+    if (!window.confirm(`「${item.title}」を削除しますか？（獲得済みトークンはそのまま残ります）`)) return;
+    setErrorMsg(null);
+    setDeletingId(item.id);
+    try {
+      const { error } = await supabase.from('requests').delete().eq('id', item.id);
+      if (error) {
+        setErrorMsg('削除に失敗しました。時間をおいて再度お試しください。');
+        return;
+      }
+      setItems((prev) => prev.filter((r) => r.id !== item.id));
+      router.refresh();
+    } catch {
+      setErrorMsg('通信エラーが発生しました。');
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between">
@@ -123,10 +143,24 @@ export function RequestsListClient({
           return (
             <li key={item.id} className="rounded-2xl border border-[var(--renge-border)] bg-white p-4">
               <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--renge-muted)]">
-                <span>
-                  依頼者：<strong className="text-[var(--renge-ink)]">{item.author_name}</strong>
-                </span>
-                <span>{new Date(item.created_at).toLocaleDateString('ja-JP')}</span>
+                <Link href={`/mikke/${item.user_id}`} className="underline decoration-[var(--renge-lotus)] underline-offset-2">
+                  ミッケ：<strong className="text-[var(--renge-ink)]">{item.author_name}</strong>
+                </Link>
+                <div className="flex items-center gap-2">
+                  <span>{new Date(item.created_at).toLocaleDateString('ja-JP')}</span>
+                  {isMine && (
+                    <button
+                      type="button"
+                      disabled={deletingId === item.id}
+                      onClick={() => handleDelete(item)}
+                      aria-label="このミツケテを削除"
+                      className="tap-scale inline-flex items-center gap-0.5 rounded-lg border border-[var(--renge-border)] px-2 py-0.5 text-[10px] font-bold text-[var(--renge-muted)]"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      削除
+                    </button>
+                  )}
+                </div>
               </div>
               <h2 className="mt-1.5 text-base font-bold leading-snug text-[var(--renge-ink)]">{item.title}</h2>
               {item.description && (
@@ -204,7 +238,7 @@ export function RequestsListClient({
           className="tap-scale flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[var(--tashikani-red)] py-4 text-sm font-bold text-white"
         >
           <Plus className="h-4 w-4" strokeWidth={2.8} />
-          ミツケテ依頼を出す
+          新しいテーマを提案する
         </Link>
       </div>
     </div>

@@ -42,10 +42,10 @@ export default async function RequestsPage() {
     <main className="mx-auto min-h-screen max-w-md px-5 pb-40 pt-6">
       <header className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold tracking-[0.16em] text-[var(--renge-lotus-deep)]">MITSUKETE</p>
+          <p className="text-xs font-bold tracking-[0.16em] text-[var(--renge-lotus-deep)]">Renge / テーマ提案</p>
           <h1 className="mt-0.5 text-2xl font-bold text-[var(--renge-ink)]">ミツケテ</h1>
           <p className="mt-1 text-xs leading-relaxed text-[var(--renge-muted)]">
-            「これもデータベースにしてほしい！」を集める場所。共感したらタシカニを押してね。
+            これからデータベース化してほしい「〇〇には〇〇が必要」を募る場所。「たしかに」が集まると「さがす」のテーマに昇格します。
           </p>
         </div>
         <TashikaniMascot size={48} className="shrink-0" />

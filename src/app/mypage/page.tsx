@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import SignOutButton from '@/components/SignOutButton';
+import { DeleteOwnButton } from '@/components/DeleteOwnButton';
 import { formatTokenDelta, formatTokens, TOKEN_REASON_LABELS } from '@/lib/tokens';
 import type { TokenTransaction } from '@/types/database';
 
@@ -32,7 +33,7 @@ export default async function MyPage({
     redirect('/login?next=/mypage');
   }
 
-  const [{ data: profile }, { data: transactions }, { data: myReports }] = await Promise.all([
+  const [{ data: profile }, { data: transactions }, { data: myReports }, { data: myRequests }] = await Promise.all([
     supabase
       .from('profiles')
       .select('display_name, role, token_balance, lifetime_tokens, created_at')
@@ -47,6 +48,12 @@ export default async function MyPage({
     supabase
       .from('reports')
       .select('id, verdict, observed_at, observed_date_type, comment, created_at, shop_id, shops ( name, area )')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(20),
+    supabase
+      .from('requests')
+      .select('id, title, tashikani_count, created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(20),
@@ -77,6 +84,16 @@ export default async function MyPage({
         <p className="text-sm text-[var(--renge-muted)]">ミッケ名</p>
         <h2 className="mt-1 text-2xl font-bold">{profile?.display_name ?? 'ミッケ'}</h2>
         <p className="mt-1 text-sm text-[var(--renge-muted)]">{user.email}</p>
+        <div className="mt-2 flex gap-3">
+          <Link href={`/mikke/${user.id}`} className="text-xs font-bold text-[var(--tashikani-red)] underline underline-offset-2">
+            自分の公開ミッケカードを見る
+          </Link>
+          {(profile?.role === 'staff' || profile?.role === 'admin') && (
+            <Link href="/admin" className="text-xs font-bold text-[var(--renge-ink)] underline underline-offset-2">
+              管理画面
+            </Link>
+          )}
+        </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-[var(--renge-lotus-soft)] p-4">
@@ -126,16 +143,39 @@ export default async function MyPage({
       </section>
 
       <section className="mt-6 rounded-3xl border border-[var(--renge-border)] bg-[var(--renge-surface)] p-6 shadow-sm">
+        <h2 className="text-xl font-bold">自分のミツケテ（テーマ提案）</h2>
+        <div className="mt-4 space-y-2.5">
+          {myRequests && myRequests.length > 0 ? (
+            myRequests.map((req) => (
+              <div
+                key={req.id}
+                className="flex items-start justify-between gap-2 rounded-2xl border border-[var(--renge-border)] bg-white p-4"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-bold">{req.title}</p>
+                  <p className="mt-0.5 text-[11px] text-[var(--renge-muted)]">
+                    たしかに {req.tashikani_count}匹 / {new Date(req.created_at).toLocaleDateString('ja-JP')}
+                  </p>
+                </div>
+                <DeleteOwnButton table="requests" id={req.id} label="ミツケテ" />
+              </div>
+            ))
+          ) : (
+            <p className="text-sm text-[var(--renge-muted)]">まだミツケテはありません。</p>
+          )}
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-3xl border border-[var(--renge-border)] bg-[var(--renge-surface)] p-6 shadow-sm">
         <h2 className="text-xl font-bold">自分の報告履歴</h2>
         <div className="mt-4 space-y-2.5">
           {myReports && myReports.length > 0 ? (
             myReports.map((r) => {
               const shop = Array.isArray(r.shops) ? r.shops[0] : r.shops;
               return (
-                <Link
+                <div
                   key={r.id}
-                  href={`/shops/${r.shop_id}`}
-                  className="tap-scale block rounded-2xl border border-[var(--renge-border)] bg-white p-4"
+                  className="rounded-2xl border border-[var(--renge-border)] bg-white p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -160,7 +200,13 @@ export default async function MyPage({
                   {r.comment && (
                     <p className="mt-2 text-xs leading-relaxed text-[var(--renge-muted)]">{r.comment}</p>
                   )}
-                </Link>
+                  <div className="mt-2.5 flex items-center justify-between border-t border-[var(--renge-border)] pt-2">
+                    <Link href={`/shops/${r.shop_id}`} className="text-[11px] font-bold text-[var(--tashikani-red)]">
+                      お店を見る
+                    </Link>
+                    <DeleteOwnButton table="reports" id={r.id} label="報告" />
+                  </div>
+                </div>
               );
             })
           ) : (
