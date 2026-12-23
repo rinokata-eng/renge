@@ -38,6 +38,39 @@ const [name, setName] = useState('');
 const [area, setArea] = useState('');
 const [address, setAddress] = useState('');
 const [googleMapsUrl, setGoogleMapsUrl] = useState('');
+const [pasteText, setPasteText] = useState('');
+const [resolving, setResolving] = useState(false);
+const [resolvedCoords, setResolvedCoords] = useState<{ lat: number; lng: number } | null>(null);
+const [resolveNote, setResolveNote] = useState<string | null>(null);
+
+async function resolvePaste(value: string) {
+setPasteText(value);
+if (!/https?:\/\//.test(value)) return;
+setResolving(true);
+setResolveNote(null);
+try {
+const res = await fetch('/api/maps-resolve', {
+method: 'POST',
+headers: { 'content-type': 'application/json' },
+body: JSON.stringify({ url: value }),
+});
+const data = await res.json().catch(() => null);
+if (!res.ok || !data) {
+setResolveNote('Googleマップのリンクを読み取れませんでした。下の欄に手入力してください。');
+return;
+}
+if (data.name) setName(data.name);
+if (data.googleMapsUrl) setGoogleMapsUrl(data.googleMapsUrl);
+if (typeof data.lat === 'number' && typeof data.lng === 'number') {
+setResolvedCoords({ lat: data.lat, lng: data.lng });
+}
+setResolveNote('リンクから読み取りました。エリアと住所を確認して入力してください。');
+} catch {
+setResolveNote('Googleマップのリンクを読み取れませんでした。下の欄に手入力してください。');
+} finally {
+setResolving(false);
+}
+}
 const [confirmedDifferent, setConfirmedDifferent] = useState(false);
 const [loading, setLoading] = useState(false);
 const [error, setError] = useState<string | null>(null);
@@ -97,8 +130,8 @@ name: name.trim(),
 area: area.trim(),
 address: address.trim(),
 google_maps_url: mapsUrl || null,
-lat: extractLatLngFromMapsUrl(mapsUrl)?.lat ?? null,
-lng: extractLatLngFromMapsUrl(mapsUrl)?.lng ?? null,
+lat: resolvedCoords?.lat ?? extractLatLngFromMapsUrl(mapsUrl)?.lat ?? null,
+lng: resolvedCoords?.lng ?? extractLatLngFromMapsUrl(mapsUrl)?.lng ?? null,
 status: 'published',
 created_by: userId,
 })
@@ -122,6 +155,24 @@ const inputClass =
 
 return (
 <form onSubmit={handleSubmit} className="space-y-4">
+<section className="rounded-2xl border border-[var(--renge-lotus)] bg-[var(--renge-lotus-soft)] p-5">
+<label htmlFor="paste" className="text-sm font-bold text-[var(--renge-ink)]">
+Googleマップの共有リンクを貼り付け
+</label>
+<p className="mt-1 text-xs leading-relaxed text-[var(--renge-muted)]">
+Googleマップでお店を開いて「共有」→「リンクをコピー」したものを貼ると、店名と場所を自動で読み取ります。
+</p>
+<textarea
+id="paste"
+value={pasteText}
+onChange={(e) => resolvePaste(e.target.value)}
+placeholder="https://maps.app.goo.gl/..."
+rows={2}
+className="mt-2 w-full rounded-xl border border-[var(--renge-border)] bg-white px-3.5 py-3 text-sm outline-none focus:border-[var(--tashikani-red)]"
+/>
+{resolving && <p className="mt-2 text-xs font-bold text-[var(--renge-muted)]">読み取り中…</p>}
+{resolveNote && <p className="mt-2 text-xs font-bold text-[var(--tashikani-red-dark)]">{resolveNote}</p>}
+</section>
 <section className="space-y-4 rounded-2xl border border-[var(--renge-border)] bg-white p-5">
 <div>
 <label htmlFor="name" className="text-sm font-bold text-[var(--renge-ink)]">
