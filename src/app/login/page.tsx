@@ -100,7 +100,12 @@ function LoginForm() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[var(--renge-muted)]">
+        <p className="mt-6 text-center text-xs text-[var(--renge-muted)]">
+          <Link href="/terms" className="font-semibold underline">利用規約</Link>
+          <span className="mx-2">|</span>
+          <Link href="/privacy" className="font-semibold underline">プライバシーポリシー</Link>
+        </p>
+        <p className="mt-3 text-center text-sm text-[var(--renge-muted)]">
           まだ登録していない方は{' '}
           <Link href="/signup" className="font-semibold text-[var(--renge-lotus-deep)]">
             ミッケ登録

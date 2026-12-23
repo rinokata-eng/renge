@@ -108,6 +108,16 @@ export default function SignupPage() {
             <span className="mt-1 block text-xs text-[var(--renge-muted)]">8文字以上</span>
           </label>
 
+          <label className="flex items-start gap-2.5 rounded-2xl border border-[var(--renge-border)] bg-[var(--renge-lotus-soft)] p-3.5 text-xs leading-relaxed">
+            <input type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--tashikani-red)]" />
+            <span>
+              <Link href="/terms" target="_blank" className="font-bold underline">利用規約</Link>
+              と
+              <Link href="/privacy" target="_blank" className="font-bold underline">プライバシーポリシー</Link>
+              を読み、同意します。とくに、掲載情報の正確性は保証されず、利用は自己責任であることを理解しました。
+            </span>
+          </label>
+
           {errorMessage && (
             <p className="rounded-2xl bg-[var(--tashikani-soft)] p-3 text-sm text-[var(--tashikani-red-dark)]">
               {errorMessage}
