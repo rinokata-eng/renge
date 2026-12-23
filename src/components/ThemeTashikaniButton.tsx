@@ -26,15 +26,15 @@ export function ThemeTashikaniButton({
   async function handlePress(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
+    if (!loggedIn) {
+      router.push('/login?next=/');
+      return;
+    }
     playTashikaniVoice();
     setPose('stand');
     setPop(true);
     window.setTimeout(() => setPose('walk'), 350);
     window.setTimeout(() => { setPose('sit'); setPop(false); }, 1300);
-    if (!loggedIn) {
-      window.setTimeout(() => router.push('/login?next=/'), 600);
-      return;
-    }
     if (pressed) return;
     setPressed(true);
     setCount((c) => c + 1);
@@ -57,7 +57,7 @@ export function ThemeTashikaniButton({
       <span className={pose !== 'sit' ? 'tashikani-stand inline-block' : 'inline-block'}>
         <TashikaniMascot size={26} pose={pose} title="タシカニ" />
       </span>
-      たしかに {count}匹
+      {loggedIn ? `たしかに ${count}匹` : `ログインしてたしかに ${count}匹`}
       {pop && (
         <span className="tashikani-pop-fx pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold text-[var(--tashikani-red)]">
           タシカニ！

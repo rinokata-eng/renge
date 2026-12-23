@@ -50,12 +50,12 @@ export default async function HomePage() {
     <main className="mx-auto min-h-screen max-w-md px-5 pb-28 pt-6">
       <header className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-bold tracking-[0.18em] text-[var(--renge-lotus-deep)]">Renge</p>
-          <h1 className="mt-0.5 text-2xl font-bold text-[var(--renge-ink)]">
-            必要なものだけ、すくい上げる。
+          <p className="text-4xl font-black tracking-wide text-[var(--renge-lotus-deep)]">Renge</p>
+          <h1 className="mt-1 text-xl font-bold text-[var(--renge-ink)]">
+            ここだけのみんなで作るデータベース
           </h1>
         </div>
-        <TashikaniMascot size={48} className="shrink-0" />
+        <TashikaniMascot size={72} className="shrink-0" />
       </header>
 
       <p className="mt-3 text-sm leading-relaxed text-[var(--renge-muted)]">

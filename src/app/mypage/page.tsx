@@ -71,6 +71,14 @@ export default async function MyPage({
         <SignOutButton />
       </header>
 
+      {params.welcome === 'back' && (
+        <section className="mt-6 rounded-3xl bg-[var(--renge-lotus-soft)] p-5">
+          <h2 className="font-bold">おかえりなさい！</h2>
+          <p className="mt-2 text-sm leading-relaxed">
+            今日もミッケ、よろしくお願いします。
+          </p>
+        </section>
+      )}
       {params.welcome === '1' && (
         <section className="mt-6 rounded-3xl bg-[var(--renge-lotus-soft)] p-5">
           <h2 className="font-bold">ミッケ登録が完了しました！</h2>

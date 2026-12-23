@@ -41,7 +41,7 @@ function LoginForm() {
 
     const safeNext =
       nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/mypage';
-    router.replace(safeNext);
+    router.replace(safeNext === '/mypage' ? '/mypage?welcome=back' : safeNext);
     router.refresh();
   }
 
@@ -49,7 +49,7 @@ function LoginForm() {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
       <section className="rounded-3xl border border-[var(--renge-border)] bg-[var(--renge-surface)] p-6 shadow-sm">
         <p className="text-sm font-semibold text-[var(--renge-lotus-deep)]">Renge</p>
-        <h1 className="mt-2 text-2xl font-bold">おかえり、ミッケ</h1>
+        <h1 className="mt-2 text-2xl font-bold">ログイン</h1>
 
         {notice === 'maybe_confirmed' && (
           <div className="mt-4 rounded-xl border border-[var(--renge-lotus)] bg-[var(--renge-lotus-soft)] p-3 text-xs leading-relaxed">

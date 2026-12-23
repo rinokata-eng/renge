@@ -4,5 +4,8 @@
       "path": "/api/cron/cleanup-unverified",
       "schedule": "0 0 * * *"
     }
+  ],
+  "regions": [
+    "hnd1"
   ]
 }
