@@ -60,11 +60,13 @@ setResolveNote('Googleマップのリンクを読み取れませんでした。�
 return;
 }
 if (data.name) setName(data.name);
+if (data.address) setAddress(data.address);
+if (data.area) setArea(data.area);
 if (data.googleMapsUrl) setGoogleMapsUrl(data.googleMapsUrl);
 if (typeof data.lat === 'number' && typeof data.lng === 'number') {
 setResolvedCoords({ lat: data.lat, lng: data.lng });
 }
-setResolveNote('リンクから読み取りました。エリアと住所を確認して入力してください。');
+setResolveNote('リンクから読み取りました。店名・エリア・住所を確認してください。');
 } catch {
 setResolveNote('Googleマップのリンクを読み取れませんでした。下の欄に手入力してください。');
 } finally {

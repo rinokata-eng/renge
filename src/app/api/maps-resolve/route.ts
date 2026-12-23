@@ -10,8 +10,20 @@ const ALLOWED_HOSTS = new Set([
   'google.co.jp',
 ]);
 
+function splitAddressAndName(q: string): { name: string | null; address: string | null; area: string | null } {
+  // q often looks like: 〒550-0002 大阪府大阪市西区江戸堀２丁目６−２５ 土佐堀ビューハイツ らーめん つけ麺 いちよし
+  const m = q.match(/^(〒\d{3}-\d{4}\s*)?(.+?[0-9０-９]+\s*丁目\s*[0-9０-９]+(?:\s*[-−ー]\s*[0-9０-９]+)?)\s+(.+)$/);
+  if (!m) return { name: null, address: null, area: null };
+  const address = m[2].replace(/\s+/g, '');
+  const rest = m[3].trim();
+  const areaMatch = address.match(/(?:区|市)([^0-9０-９]+?)[0-9０-９]+\s*丁目/);
+  return { name: rest, address, area: areaMatch ? areaMatch[1] : null };
+}
+
 function parseMapsUrl(raw: string) {
   let name: string | null = null;
+  let address: string | null = null;
+  let area: string | null = null;
   let lat: number | null = null;
   let lng: number | null = null;
   try {
@@ -19,7 +31,12 @@ function parseMapsUrl(raw: string) {
     const place = url.pathname.match(/\/maps\/place\/([^/]+)/);
     if (place) name = decodeURIComponent(place[1].replace(/\+/g, ' '));
     const q = url.searchParams.get('q') || url.searchParams.get('query');
-    if (!name && q && !/^-?\d+\.\d+,-?\d+\.\d+$/.test(q)) name = q;
+    if (!name && q && !/^-?\d+\.\d+,-?\d+\.\d+$/.test(q)) {
+      const split = splitAddressAndName(q);
+      name = split.name ?? q;
+      address = split.address;
+      area = split.area;
+    }
     const at = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
     const d3 = raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
     const coords = d3 ?? at;
@@ -37,7 +54,7 @@ function parseMapsUrl(raw: string) {
   } catch {
     // ignore
   }
-  return { name, lat, lng };
+  return { name, address, area, lat, lng };
 }
 
 export async function POST(request: Request) {
@@ -77,6 +94,8 @@ export async function POST(request: Request) {
   const fallback = parseMapsUrl(target.toString());
   return NextResponse.json({
     name: parsed.name ?? fallback.name,
+    address: parsed.address ?? fallback.address,
+    area: parsed.area ?? fallback.area,
     lat: parsed.lat ?? fallback.lat,
     lng: parsed.lng ?? fallback.lng,
     googleMapsUrl: finalUrl,
