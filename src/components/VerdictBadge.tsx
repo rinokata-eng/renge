@@ -1,4 +1,5 @@
 import type { ShopVerdictSummary } from '@/types/database';
+import { isStaleVerdict, verdictCategory } from '@/lib/verdict';
 
 interface VerdictBadgeProps {
   verdict: ShopVerdictSummary | null;
@@ -7,11 +8,12 @@ interface VerdictBadgeProps {
 
 export function VerdictBadge({ verdict, size = 'sm' }: VerdictBadgeProps) {
   const reportCount = verdict?.report_count ?? 0;
-  const status = verdict?.display_status ?? 'unverified';
+  const category = verdictCategory(verdict);
+  const stale = isStaleVerdict(verdict);
   const yesPct = verdict?.yes_pct;
   const noPct = verdict?.no_pct;
 
-  if (reportCount === 0 || status === 'unverified') {
+  if (reportCount === 0 || category === 'unverified') {
     return (
       <span
         className={`inline-flex shrink-0 items-center rounded-full border border-[var(--renge-border)] bg-[var(--renge-bg)] font-bold text-[var(--renge-muted)] ${
@@ -23,23 +25,21 @@ export function VerdictBadge({ verdict, size = 'sm' }: VerdictBadgeProps) {
     );
   }
 
-  const label =
-    status === 'yes'
+  // あり／なしを主表示にして、古さは補助表示にする
+  const mainLabel =
+    category === 'yes' && (yesPct ?? 0) >= 65
       ? `あり ${yesPct ?? 0}%`
-      : status === 'no'
+      : category === 'no' && (noPct ?? 0) >= 65
         ? `なし ${noPct ?? 0}%`
-        : status === 'stale'
-          ? `情報が古い（あり ${yesPct ?? 0}%）`
-          : `あり ${yesPct ?? 0}% / なし ${noPct ?? 0}%`;
+        : `あり ${yesPct ?? 0}% / なし ${noPct ?? 0}%`;
+  const label = stale ? `${mainLabel}（情報が古い）` : mainLabel;
 
   const tone =
-    status === 'yes'
+    category === 'yes'
       ? 'border-[var(--tashikani-red)] bg-[var(--tashikani-soft)] text-[var(--tashikani-red-dark)]'
-      : status === 'no'
+      : category === 'no'
         ? 'border-[#b8b0b3] bg-[#f4f1f2] text-[#4c4447]'
-        : status === 'stale'
-          ? 'border-[#d6b68a] bg-[#fbf5ec] text-[#7a5422]'
-          : 'border-[var(--renge-lotus)] bg-[var(--renge-lotus-soft)] text-[var(--renge-ink)]';
+        : 'border-[var(--renge-lotus)] bg-[var(--renge-lotus-soft)] text-[var(--renge-ink)]';
 
   return (
     <span

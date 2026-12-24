@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ExternalLink, LocateFixed, MapPin, Search } from 'lucide-react';
 import type { ShopWithVerdict } from '@/types/database';
 import { calcDistanceMeters, formatDistance } from '@/lib/geo';
+import { isStaleVerdict, verdictCategory } from '@/lib/verdict';
 import { VerdictBadge } from './VerdictBadge';
 
 type FilterKey = 'all' | 'yes' | 'no' | 'unverified' | 'stale';
@@ -59,12 +60,14 @@ export function ShopListClient({ shops, themeSlug, targetType = 'お店' }: Shop
     const q = query.trim().toLowerCase();
     const base = shops.filter((shop) => {
       const verdict = shop.shop_verdict_cache;
-      const status = verdict?.display_status ?? 'unverified';
+      const category = verdictCategory(verdict);
       const count = verdict?.report_count ?? 0;
-      if (filter === 'yes' && !(count > 0 && status === 'yes')) return false;
-      if (filter === 'no' && !(count > 0 && status === 'no')) return false;
+      // あり／なしは%の優劣で分ける。古い情報でも「あり」から外さない。
+      // 「古い」は最終確認180日以上という独立した軸で、あり／なしと重複してよい。
+      if (filter === 'yes' && category !== 'yes') return false;
+      if (filter === 'no' && category !== 'no') return false;
       if (filter === 'unverified' && count > 0) return false;
-      if (filter === 'stale' && status !== 'stale') return false;
+      if (filter === 'stale' && !isStaleVerdict(verdict)) return false;
       if (!q) return true;
       return (
         shop.name.toLowerCase().includes(q) ||
