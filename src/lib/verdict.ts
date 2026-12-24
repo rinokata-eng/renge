@@ -82,6 +82,13 @@ export function verdictCategory(verdict: ShopVerdictSummary | null): VerdictCate
   return 'mixed';
 }
 
+/**
+ * スコアのゆるい評価ラベル（数字は画面に出さない）。
+ * ありそう側の最大は「かなりありそう」、なさそう側の最大は「ほぼなさそう」
+ * （「ほぼありそう」は日本語としておかしいので使わない、2026-12-24 ユーザー決定）。
+ * 目安: 新鮮な報告1件で「ありそう／なさそう」、2件で最大段階に届く。
+ * 古い報告だけでも「ありそう／なさそう」には届く。
+ */
 export function scoreLabel(score: number): string {
   if (score >= 80) return 'かなりありそう';
   if (score >= 65) return 'ありそう';
@@ -89,7 +96,7 @@ export function scoreLabel(score: number): string {
   if (score === 50) return 'わからない';
   if (score > 35) return 'ちょっとなさそう';
   if (score > 20) return 'なさそう';
-  return 'かなりなさそう';
+  return 'ほぼなさそう';
 }
 
 export function isStaleVerdict(verdict: ShopVerdictSummary | null): boolean {
