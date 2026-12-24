@@ -21,8 +21,9 @@ export function ScoreBar({ score, size = 'sm', showScale = false }: ScoreBarProp
   const mascotSize = size === 'lg' ? 40 : 30;
   const gaugeHeight = size === 'lg' ? 16 : 10;
 
-  // phase: waiting（真ん中で座ってる）→ walking（歩いてる）→ sitting（到着して座った）
-  const [phase, setPhase] = useState<'waiting' | 'walking' | 'sitting'>('waiting');
+  // phase: waiting（真ん中で座ってる）→ rising（立ち上がりかけ）→ walking（歩いてる）
+  //        → settling（到着して座りかけ）→ sitting（座った）
+  const [phase, setPhase] = useState<'waiting' | 'rising' | 'walking' | 'settling' | 'sitting'>('waiting');
   const rootRef = useRef<HTMLDivElement>(null);
 
   const distance = Math.abs(clamped - 50);
@@ -32,19 +33,18 @@ export function ScoreBar({ score, size = 'sm', showScale = false }: ScoreBarProp
     const node = rootRef.current;
     if (!node) return;
 
-    let sitTimer: ReturnType<typeof setTimeout> | undefined;
-    let startTimer: ReturnType<typeof setTimeout> | undefined;
+    const timers: ReturnType<typeof setTimeout>[] = [];
 
     const start = () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || distance < 1) {
         setPhase('sitting');
         return;
       }
-      // 少し間を置いてから立ち上がって歩き出す
-      startTimer = setTimeout(() => {
-        setPhase('walking');
-        sitTimer = setTimeout(() => setPhase('sitting'), walkMs + 60);
-      }, 250);
+      // 少し間を置いてから立ち上がって歩き出し、到着したら座る
+      timers.push(setTimeout(() => setPhase('rising'), 250));
+      timers.push(setTimeout(() => setPhase('walking'), 430));
+      timers.push(setTimeout(() => setPhase('settling'), 430 + walkMs));
+      timers.push(setTimeout(() => setPhase('sitting'), 430 + walkMs + 200));
     };
 
     if (typeof IntersectionObserver === 'undefined') {
@@ -62,18 +62,18 @@ export function ScoreBar({ score, size = 'sm', showScale = false }: ScoreBarProp
       observer.observe(node);
       return () => {
         observer.disconnect();
-        if (startTimer) clearTimeout(startTimer);
-        if (sitTimer) clearTimeout(sitTimer);
+        timers.forEach(clearTimeout);
       };
     }
-    return () => {
-      if (startTimer) clearTimeout(startTimer);
-      if (sitTimer) clearTimeout(sitTimer);
-    };
+    return () => timers.forEach(clearTimeout);
     // スコアが変わったら歩き直す
   }, [clamped, distance, walkMs]);
 
-  const arrived = phase !== 'waiting';
+  const arrived = phase === 'walking' || phase === 'settling' || phase === 'sitting';
+  const pose = phase === 'walking' ? 'walk' : phase === 'rising' || phase === 'settling' ? 'rise' : 'sit';
+  // 身体の中心がスコア位置に来るよう、絵ごとの中心のずれを補正する
+  const anchor = pose === 'sit' ? 0.62 : pose === 'rise' ? 0.58 : 0.545;
+  const anchorShift = (anchor - 0.5) * mascotSize;
   const crabLeft = arrived ? clamped : 50;
   const fillLeft = arrived ? Math.min(50, clamped) : 50;
   const fillWidth = arrived ? distance : 0;
@@ -111,12 +111,12 @@ export function ScoreBar({ score, size = 'sm', showScale = false }: ScoreBarProp
           style={{
             left: `${crabLeft}%`,
             bottom: gaugeHeight - 6,
-            transform: 'translateX(-50%)',
-            transition: `left ${walkMs}ms cubic-bezier(0.45, 0, 0.25, 1)`,
+                        transform: `translateX(calc(-50% - ${anchorShift}px))`,
+            transition: `left ${walkMs}ms cubic-bezier(0.45, 0, 0.25, 1), transform 200ms ease`,
           }}
           aria-hidden="true"
         >
-          <TashikaniMascot size={mascotSize} pose={phase === 'walking' ? 'walk' : 'sit'} />
+          <TashikaniMascot size={mascotSize} pose={pose} direction={clamped >= 50 ? 'right' : 'left'} />
         </div>
       </div>
       {showScale && (

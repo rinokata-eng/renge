@@ -30,9 +30,11 @@ export function BottomNav() {
   ];
   const activeIndex = Math.max(0, tabs.findIndex((t) => t.active));
   const [moving, setMoving] = useState(false);
+  const [direction, setDirection] = useState<'left' | 'right'>('right');
   const prevIndex = useRef(activeIndex);
   useEffect(() => {
     if (prevIndex.current !== activeIndex) {
+      setDirection(activeIndex > prevIndex.current ? 'right' : 'left');
       prevIndex.current = activeIndex;
       setMoving(true);
       const timer = window.setTimeout(() => setMoving(false), 520);
@@ -49,7 +51,7 @@ export function BottomNav() {
         {/* タシカニが横移動（カニだけに）して選択中タブへ */}
         <div
           aria-hidden
-          className="pointer-events-none absolute top-0 z-10 transition-transform duration-500 ease-[cubic-bezier(0.34,1.3,0.64,1)]"
+          className="tashikani-nav-move pointer-events-none absolute top-0 z-10 transition-transform duration-500 ease-[cubic-bezier(0.34,1.3,0.64,1)]"
           style={{
             left: 0,
             width: '100%',
@@ -58,7 +60,7 @@ export function BottomNav() {
         >
           <div className="flex w-1/3 justify-center">
             <div className="-mt-5 flex h-[52px] w-[52px] items-center justify-center rounded-full border-2 border-[var(--tashikani-red)] bg-[var(--renge-lotus-soft)] shadow-sm">
-              <TashikaniMascot size={36} pose={moving ? 'walk' : 'sit'} title="タシカニ" />
+              <TashikaniMascot size={36} pose={moving ? 'walk' : 'sit'} direction={direction} title="タシカニ" />
             </div>
           </div>
         </div>

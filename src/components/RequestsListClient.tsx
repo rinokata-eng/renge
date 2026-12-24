@@ -21,7 +21,7 @@ export interface RequestCardItem {
   pressed_by_me: boolean;
 }
 
-type PoseState = 'sit' | 'stand' | 'walk';
+type PoseState = 'sit' | 'rise' | 'stand' | 'walk';
 
 export function RequestsListClient({
   initialRequests,
@@ -49,9 +49,10 @@ export function RequestsListClient({
   }
 
   function triggerAnimation(requestId: string) {
-    setPoseMap((prev) => ({ ...prev, [requestId]: 'stand' }));
+    setPoseMap((prev) => ({ ...prev, [requestId]: 'rise' }));
     setFxMap((prev) => ({ ...prev, [requestId]: Date.now() }));
-    window.setTimeout(() => setPoseMap((prev) => ({ ...prev, [requestId]: 'walk' })), 300);
+    window.setTimeout(() => setPoseMap((prev) => ({ ...prev, [requestId]: 'stand' })), 200);
+    window.setTimeout(() => setPoseMap((prev) => ({ ...prev, [requestId]: 'walk' })), 450);
     window.setTimeout(() => setPoseMap((prev) => ({ ...prev, [requestId]: 'sit' })), 1550);
   }
 

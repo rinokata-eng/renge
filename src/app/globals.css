@@ -35,24 +35,24 @@ html, body {
   45% { transform: translateY(-6px) scaleY(1.06); }
   100% { transform: translateY(0) scaleY(1); }
 }
-@keyframes tashikani-walk-bob {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-3px) rotate(-4deg); }
-  75% { transform: translateY(-3px) rotate(4deg); }
-}
 @keyframes tashikani-walk-across {
-  0% { transform: translateX(0); }
-  40% { transform: translateX(18px); }
-  70% { transform: translateX(8px); }
-  100% { transform: translateX(0); }
+  0% { transform: translateX(-14px); }
+  50% { transform: translateX(14px); }
+  100% { transform: translateX(-14px); }
 }
-@keyframes tashikani-leg-left {
-  0%, 100% { transform: rotate(-12deg); }
-  50% { transform: rotate(16deg); }
+/* 脚バタバタ：身体は揺らさず脚だけ。接地中は足が進行方向と逆へ流れ、
+   浮いている間に進行方向へ振り出す。大きいハサミは常に左（反転しない） */
+@keyframes tashikani-leg-walk-right {
+  0% { transform: rotate(-14deg) translateY(0); }
+  50% { transform: rotate(14deg) translateY(0); }
+  75% { transform: rotate(0deg) translateY(-46px); }
+  100% { transform: rotate(-14deg) translateY(0); }
 }
-@keyframes tashikani-leg-right {
-  0%, 100% { transform: rotate(16deg); }
-  50% { transform: rotate(-12deg); }
+@keyframes tashikani-leg-walk-left {
+  0% { transform: rotate(14deg) translateY(0); }
+  50% { transform: rotate(-14deg) translateY(0); }
+  75% { transform: rotate(0deg) translateY(-46px); }
+  100% { transform: rotate(14deg) translateY(0); }
 }
 @keyframes tashikani-pop {
   0% { opacity: 0; transform: translateY(6px) scale(0.8); }
@@ -68,8 +68,19 @@ html, body {
   }
 }
 .tashikani-stand { animation: tashikani-stand-up 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.tashikani-walk { animation: tashikani-walk-across 1100ms ease-in-out 1, tashikani-walk-bob 280ms ease-in-out 4; }
-.tashikani-leg-l { transform-origin: 24px 48px; animation: tashikani-leg-left 260ms ease-in-out infinite; }
-.tashikani-leg-r { transform-origin: 40px 48px; animation: tashikani-leg-right 260ms ease-in-out infinite; }
+.tashikani-walk { animation: tashikani-walk-across 1600ms ease-in-out infinite; }
+.tashikani-leg { transform-box: view-box; }
+.tashikani-leg-right { animation: tashikani-leg-walk-right 300ms linear infinite; }
+.tashikani-leg-left { animation: tashikani-leg-walk-left 300ms linear infinite; }
 .tashikani-pop-fx { animation: tashikani-pop 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .request-fly-particle { animation: request-fly-out 1400ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tashikani-stand,
+  .tashikani-walk,
+  .tashikani-leg-right,
+  .tashikani-leg-left,
+  .tashikani-pop-fx,
+  .request-fly-particle { animation: none; }
+  .tashikani-nav-move { transition: none; }
+}

@@ -2,83 +2,100 @@ interface TashikaniMascotProps {
   size?: number;
   className?: string;
   title?: string;
-  pose?: 'sit' | 'stand' | 'walk';
+  pose?: 'sit' | 'rise' | 'stand' | 'walk';
+  /** 歩く向き。大きいハサミは常に左（反転しない）ので、脚の動きだけで向きを表す */
+  direction?: 'left' | 'right';
 }
 
 /**
- * タシカニ（シオマネキ）仮SVG
- * pose="sit"：普段の座り姿（足が見えない）
- * pose="stand"：スクッと立ち上がった姿
- * pose="walk"：歩いてる姿
- * 本イラスト差し替え時はこのファイルの中身を置き換える。
+ * タシカニ（シオマネキ）ベクター版（2026-12-24 元案からトレース、承認済み）
+ * pose="sit"：普段の座り姿 / "rise"：立ち上がりかけ / "stand"：立ち姿 / "walk"：歩き
+ * 歩きは上半身（身体＋両ハサミ）の絵に脚だけを別に描いてバタバタさせる。
+ * 身体は揺らさない。大きいハサミは常に左で、左右反転はしない。
+ * 絵は public/tashikani/*.svg（キャッシュされるので繰り返し表示でも重くならない）。
+ * size は横幅。表示ボックスは size×size で高さを固定し、ポーズが変わっても
+ * 周りのレイアウトが跳ねない（絵自体は下揃えで、はみ出しは見える）。
  */
+const POSE_SRC = {
+  sit: '/tashikani/sit.svg',
+  rise: '/tashikani/rise.svg',
+  stand: '/tashikani/stand.svg',
+} as const;
+
+// 脚の付け根（upper.svg の viewBox 1058×1213 座標）
+const LEGS = [
+  { hipX: 455, kneeX: 428, toeX: 408 },
+  { hipX: 698, kneeX: 726, toeX: 746 },
+];
+const HIP_Y = 692;
+const KNEE_Y = 940;
+const ANKLE_Y = 1168;
+
+function WalkingLegs({ direction }: { direction: 'left' | 'right' }) {
+  return (
+    <svg
+      viewBox="0 0 1058 1213"
+      className="absolute inset-0 h-full w-full"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {LEGS.map((leg, i) => {
+        const d = `M ${leg.hipX} ${HIP_Y} L ${leg.kneeX} ${KNEE_Y} L ${leg.hipX} ${ANKLE_Y} L ${leg.toeX} ${ANKLE_Y + 12}`;
+        return (
+          <g
+            key={leg.hipX}
+            className={`tashikani-leg tashikani-leg-${direction}`}
+            style={{
+              transformOrigin: `${leg.hipX}px ${HIP_Y}px`,
+              animationDelay: i === 0 ? '0ms' : '-150ms',
+            }}
+          >
+            <path d={d} fill="none" stroke="#2B2320" strokeWidth="66" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={d} fill="none" stroke="#F7BCA8" strokeWidth="42" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 export function TashikaniMascot({
   size = 36,
   className = '',
   title = 'タシカニ',
   pose = 'sit',
+  direction = 'right',
 }: TashikaniMascotProps) {
-  const isStanding = pose === 'stand' || pose === 'walk';
-  const isWalking = pose === 'walk';
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      fill="none"
+    <span
       role="img"
       aria-label={title}
-      className={`${className} ${pose === 'stand' ? 'tashikani-stand' : ''} ${pose === 'walk' ? 'tashikani-walk' : ''}`.trim()}
+      className={`relative inline-flex shrink-0 items-end justify-center ${className}`.trim()}
+      style={{ width: size, height: size }}
     >
-      {isStanding && (
-        <g stroke="#2B2426" strokeWidth="2.4" strokeLinecap="round">
-          <g className={isWalking ? 'tashikani-leg-l' : ''}>
-            <line x1="22" y1="48" x2="15" y2="57" />
-            <line x1="27" y1="50" x2="23" y2="59" />
-          </g>
-          <g className={isWalking ? 'tashikani-leg-r' : ''}>
-            <line x1="37" y1="50" x2="41" y2="59" />
-            <line x1="42" y1="48" x2="49" y2="57" />
-          </g>
-        </g>
+      {pose === 'walk' ? (
+        <span className="relative block" style={{ width: size, height: (size * 1213) / 1058 }}>
+          <WalkingLegs direction={direction} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- ベクター素材をそのまま出す */}
+          <img
+            src="/tashikani/upper.svg"
+            alt=""
+            width={size}
+            height={(size * 1213) / 1058}
+            className="absolute inset-0 h-full w-full"
+            draggable={false}
+          />
+        </span>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- ベクター素材をそのまま出す
+        <img
+          src={POSE_SRC[pose]}
+          alt=""
+          width={size}
+          className="block h-auto max-w-none"
+          draggable={false}
+        />
       )}
-      <path
-        d={isStanding ? 'M42 30 C49 16, 61 16, 59 28 C57 36, 47 38, 42 30 Z' : 'M42 36 C48 22, 60 22, 58 34 C56 42, 46 44, 42 36 Z'}
-        fill="var(--tashikani-red)"
-        stroke="#2B2426"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d={isStanding ? 'M49 22 L57 25' : 'M49 28 L57 31'}
-        stroke="#FFFFFF"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d={isStanding ? 'M21 32 C16 26, 9 28, 10 35 C11 39, 18 38, 21 32 Z' : 'M21 38 C16 32, 9 34, 10 41 C11 45, 18 44, 21 38 Z'}
-        fill="var(--tashikani-red)"
-        stroke="#2B2426"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <ellipse
-        cx="32"
-        cy={isStanding ? 36 : 42}
-        rx="16"
-        ry="12"
-        fill="var(--tashikani-red)"
-        stroke="#2B2426"
-        strokeWidth="2.5"
-      />
-      <line x1="25" y1={isStanding ? 25 : 31} x2="25" y2={isStanding ? 17 : 23} stroke="#2B2426" strokeWidth="2.5" strokeLinecap="round" />
-      <line x1="39" y1={isStanding ? 25 : 31} x2="39" y2={isStanding ? 17 : 23} stroke="#2B2426" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="25" cy={isStanding ? 15 : 21} r="4" fill="#FFFFFF" stroke="#2B2426" strokeWidth="2" />
-      <circle cx="39" cy={isStanding ? 15 : 21} r="4" fill="#FFFFFF" stroke="#2B2426" strokeWidth="2" />
-      <circle cx="25" cy={isStanding ? 15 : 21} r="1.8" fill="#2B2426" />
-      <circle cx="39" cy={isStanding ? 15 : 21} r="1.8" fill="#2B2426" />
-      <line x1="29" y1={isStanding ? 37 : 43} x2="35" y2={isStanding ? 37 : 43} stroke="#2B2426" strokeWidth="2" strokeLinecap="round" />
-      <ellipse cx="32" cy={isStanding ? 60 : 54} rx={isStanding ? 14 : 18} ry="3" fill="#EDDDE1" />
-    </svg>
+    </span>
   );
 }

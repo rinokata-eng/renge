@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: siteTitle,
     description: siteDescription,
   },
-  twitter: { card: 'summary', title: siteTitle, description: siteDescription },
+  twitter: { card: 'summary_large_image', title: siteTitle, description: siteDescription },
 };
 
 export const viewport: Viewport = {

@@ -20,7 +20,7 @@ export function ThemeTashikaniButton({
   const router = useRouter();
   const [count, setCount] = useState(initialCount);
   const [pressed, setPressed] = useState(initialPressed);
-  const [pose, setPose] = useState<'sit' | 'stand' | 'walk'>('sit');
+  const [pose, setPose] = useState<'sit' | 'rise' | 'stand' | 'walk'>('sit');
   const [pop, setPop] = useState(false);
 
   async function handlePress(e: React.MouseEvent) {
@@ -31,9 +31,10 @@ export function ThemeTashikaniButton({
       return;
     }
     playTashikaniVoice();
-    setPose('stand');
+    setPose('rise');
     setPop(true);
-    window.setTimeout(() => setPose('walk'), 350);
+    window.setTimeout(() => setPose('stand'), 200);
+    window.setTimeout(() => setPose('walk'), 450);
     window.setTimeout(() => { setPose('sit'); setPop(false); }, 1300);
     if (pressed) return;
     setPressed(true);
