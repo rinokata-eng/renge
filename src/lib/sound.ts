@@ -11,78 +11,16 @@ export function setSoundEnabled(enabled: boolean): void {
   window.localStorage.setItem(SOUND_STORAGE_KEY, enabled ? '1' : '0');
 }
 
-/** Web Audio API で少し無機質な「タ・シ・カ・ニ」を合成再生する */
+// 音声合成で作ったタシカニの声「タシカニ」（mp3を埋め込み）
+const TASHIKANI_VOICE_DATA_URI =
+  'data:audio/mpeg;base64,SUQzBAAAAAAIJUNPTU0AAAASAAADZW5nAEFJIEdlbmVyYXRlZABQUklWAAAHXAAAWE1QADw/eHBhY2tldCBiZWdpbj0nJyBpZD0nVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkJz8+Cjx4OnhtcG1ldGEgeG1sbnM6eD0nYWRvYmU6bnM6bWV0YS8nPgo8cmRmOlJERiB4bWxuczpyZGY9J2h0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMnPgo8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJyB4bWxuczpJcHRjNHhtcEV4dD0naHR0cDovL2lwdGMub3JnL3N0ZC9JcHRjNHhtcEV4dC8yMDA4LTAyLTI5LycgeG1sbnM6ZGM9J2h0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvJyB4bWxuczp4bXA9J2h0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8nIHhtbG5zOnhtcE1NPSdodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vJz4KPElwdGM0eG1wRXh0OkRpZ2l0YWxTb3VyY2VUeXBlPmh0dHA6Ly9jdi5pcHRjLm9yZy9uZXdzY29kZXMvZGlnaXRhbHNvdXJjZXR5cGUvdHJhaW5lZEFsZ29yaXRobWljTWVkaWE8L0lwdGM0eG1wRXh0OkRpZ2l0YWxTb3VyY2VUeXBlPgo8ZGM6cHVibGlzaGVyPjxyZGY6QmFnPjxyZGY6bGk+TWV0YTwvcmRmOmxpPjwvcmRmOkJhZz48L2RjOnB1Ymxpc2hlcj4KPElwdGM0eG1wRXh0OkFJU3lzdGVtVXNlZD5NdXNlPC9JcHRjNHhtcEV4dDpBSVN5c3RlbVVzZWQ+CjxJcHRjNHhtcEV4dDpBSVN5c3RlbVZlcnNpb25Vc2VkPjE8L0lwdGM0eG1wRXh0OkFJU3lzdGVtVmVyc2lvblVzZWQ+Cjx4bXA6Q3JlYXRlRGF0ZT4yMDI2LTEyLTI0VDE5OjQ1OjE1WjwveG1wOkNyZWF0ZURhdGU+CjxkYzppZGVudGlmaWVyPnVybjp1dWlkOjAzNDNlMDlmLTQ3ODktNDJjMS1iOWU4LTEwM2YwNWM1Y2ViMzwvZGM6aWRlbnRpZmllcj4KPHhtcE1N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VikM//NExHIQ6KqqdAMMGMGcv6V//+3/39FLqFZQiG1h1AXYJV1hfdNqHFJdtuDKgH/8hiqF+rsVJM7+sMuv5IMKNv7nrreMM2fm0a7mQyd365shzPoYweM77f/////zjKUb//NExIER2i6NegPEGP//160aWciTB4CEZouPK0VM8QskQMQOlrCcbPlNhBmRSW+SzdsKikHcAFAgP/kaBXoWyKZdgOxxND9nlrjxH0a959vXK9621Ex7Y3n//qXMWpC1//NExIwXewqlvnlTPnRG2vqT/+za0a8KeeyhkdDHS5RLeSwEcADhD/5GUorUUotra4yMLyBFZ4OaRHrnEppzcI/+v//OqFnDuEZA51qcmidPkax3IxHd0ZyEUwhI0Bhc//NExIEQ+s6KVngFMRoEBnuJVSEk3dgOp0/8Q9OapC9CiEzOcidjMSIgXpXtS2c9pdnNLJIOr8h/////ouTQhFX/kTWoCBwEwr2TWCOUmN6ajTv155NHXQIHZnwWERdt//NExJAQipJ49HgFFP4kUeo2nAiZErawHBtIkguKmUhSo4jQEjb/7vEO/rMz6iv23IAKaf92p5nngJBEqsp+/MX+yXafJBcT0kD1y23m39QRzFahD++nc5ghXIHWZXKU//NExKAbWw59vElTGCgjm99QwePuoEI70c8RMCpkjIgt6gv5IN+EIg/0DTiQpGMoVpWsrQrf+FYoVCiXdEZ2NlbOv//6V6o9B9zGe7KMVnLM6GborTGVKt9qlq2j+V92//NExIURwiKVujAFSnUrJKFO/QVNAMI4ACD6QEijwmUKon7qXlw/LUvyNf4uX55KRYn//hJrsa7ATqAgxJEqwY+3440szQRUBRDYsYoeAhLEQVdmf0IDJqxyUgJIK2E9//NExJERer59vBAFgWhWY1WVjPUsupWsytVBRdyzPrqXq2hsv/0+jrKVpv/qb1vT+gnJZJ7KiPs2EpU6KAUs+/lsbQICASscZqB4uVVoyzJqVKfmoYE4SHgIXAQKBUZw//NExJ4QKbpAdhhG3KhNwVBYktywEnwkahXoCosiVYeOngWI//yISArLR6RdISApH/FVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExLAP6gIMBAsECFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExMMQoJnFcBhGKFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+
 export function playTashikaniVoice(): void {
   if (typeof window === 'undefined' || !getSoundEnabled()) return;
-  const AudioCtx =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return;
   try {
-    const ctx = new AudioCtx();
-    if (ctx.state === 'suspended') void ctx.resume();
-    const now = ctx.currentTime;
-    const syllables = [
-      { t: 0.0, d: 0.085, f0: 255, formant: 1200, noise: false },
-      { t: 0.095, d: 0.095, f0: 280, formant: 2400, noise: true },
-      { t: 0.2, d: 0.085, f0: 300, formant: 1450, noise: false },
-      { t: 0.295, d: 0.13, f0: 245, formant: 2000, noise: false },
-    ];
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.22, now);
-    masterGain.connect(ctx.destination);
-    for (const s of syllables) {
-      const start = now + s.t;
-      const end = start + s.d;
-      const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(s.f0, start);
-      osc.frequency.linearRampToValueAtTime(s.f0 * 0.96, end);
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(s.formant, start);
-      filter.Q.setValueAtTime(4.5, start);
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.linearRampToValueAtTime(0.85, start + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, end);
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(masterGain);
-      osc.start(start);
-      osc.stop(end + 0.02);
-      if (s.noise) {
-        const bufferSize = Math.floor(ctx.sampleRate * 0.055);
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i += 1) data[i] = Math.random() * 2 - 1;
-        const noiseSrc = ctx.createBufferSource();
-        noiseSrc.buffer = buffer;
-        const hp = ctx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.setValueAtTime(3200, start);
-        const nGain = ctx.createGain();
-        nGain.gain.setValueAtTime(0.35, start);
-        nGain.gain.exponentialRampToValueAtTime(0.001, start + 0.055);
-        noiseSrc.connect(hp);
-        hp.connect(nGain);
-        nGain.connect(masterGain);
-        noiseSrc.start(start);
-      }
-    }
-    const pingStart = now + 0.43;
-    const ping = ctx.createOscillator();
-    ping.type = 'sine';
-    ping.frequency.setValueAtTime(880, pingStart);
-    ping.frequency.exponentialRampToValueAtTime(1180, pingStart + 0.08);
-    const pGain = ctx.createGain();
-    pGain.gain.setValueAtTime(0.08, pingStart);
-    pGain.gain.exponentialRampToValueAtTime(0.001, pingStart + 0.12);
-    ping.connect(pGain);
-    pGain.connect(masterGain);
-    ping.start(pingStart);
-    ping.stop(pingStart + 0.14);
-    window.setTimeout(() => { void ctx.close(); }, 900);
+    const audio = new Audio(TASHIKANI_VOICE_DATA_URI);
+    audio.volume = 0.9;
+    void audio.play();
   } catch {
     // 再生不可環境では無視
   }
