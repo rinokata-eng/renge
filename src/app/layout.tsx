@@ -3,9 +3,9 @@ import { BottomNav } from '@/components/BottomNav';
 import './globals.css';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
-const siteTitle = 'Renge | 必要なものだけをすくい上げるデータベース';
+const siteTitle = 'Renge｜みんなで作るここだけのデータベース';
 const siteDescription =
-  '「担々麺には穴あきレンゲが必要」のように、まだデータベース化されていない情報をミッケみんなで集めるサービス。タシカニを押して、次に調べるテーマを決めよう。';
+  '＼みんなで作るここだけのデータベース🦀／ □「これにはアレが必要なのに出てこない」を解決 □ ミツケテで依頼、ミッケが報告 □ たしかに、で同意を集める';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

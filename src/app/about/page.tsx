@@ -29,7 +29,7 @@ export default function AboutPage() {
     <main className="mx-auto max-w-md px-5 pb-28 pt-6">
       <p className="text-[11px] font-bold tracking-widest text-[var(--tashikani-red)]">ABOUT</p>
       <h1 className="mt-1 text-2xl font-bold text-[var(--renge-ink)]">Renge（レンゲ）とは？</h1>
-      <p className="mt-2 text-sm font-bold text-[var(--renge-ink)]">ここだけのみんなで作るデータベース</p>
+      <p className="mt-2 text-sm font-bold text-[var(--renge-ink)]">みんなで作るここだけのデータベース</p>
       <p className="mt-2 text-sm leading-relaxed text-[var(--renge-muted)]">
         「これにはアレが必要なのに、調べても出てこない」。
         そんな困ったを、みんなの報告でデータベースにして解決する場所です。

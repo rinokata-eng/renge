@@ -52,7 +52,7 @@ export default async function HomePage() {
         <div>
           <p className="text-4xl font-black tracking-wide text-[var(--renge-lotus-deep)]">Renge</p>
           <h1 className="mt-1 whitespace-nowrap text-[17px] font-bold text-[var(--renge-ink)]">
-            ここだけのみんなで作るデータベース
+            みんなで作るここだけのデータベース
           </h1>
         </div>
         <TashikaniMascot size={56} className="shrink-0" />
