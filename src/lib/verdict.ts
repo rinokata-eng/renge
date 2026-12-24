@@ -10,22 +10,38 @@ export interface ScoreReport {
 /**
  * ありそうスコア（0〜100点、50点が中立）。
  *
- * - 報告1件（新鮮）で約60点。報告が増えるほど端に近づくが100点にはならない漸近型。
- * - 古い報告ほど影響が弱くなり、50点方向に戻る。
- * - あり／なしが混ざると相殺し、件数が多くても50点付近に寄る。
+ * - 反対報告がなければ、古い「あり」1件でも「ありそう」側に寄る。
+ *   鮮度で重みは弱くなるが、下限があるので消えはしない。
+ * - 古い「あり」の後に新しい「なし」が来ると、新しい報告の重みが
+ *   相対的に大きいので一気になさそう側へ傾く。
+ * - 同じ側の報告は増えるほど1件あたりの効きが緩やかになる
+ *   （古い報告が何件あっても、新しい反対報告1件で大きく戻せる）。
+ * - 報告が増えるほど端に近づくが100点／0点にはならない漸近型。
+ *
+ * 目安: 新鮮なあり1件で約75点、1年前で約69点、2年前で約67点。
+ * 2年前のあり1件＋新鮮ななし1件で約40点。
  *
  * 計算式の詳細（報告者の信頼度など）は公開しない。
  * DB側（migration 0009）でも同じ考え方で計算し、scoreカラムに保持する。
  * フロントは報告一覧から計算する（信頼度は含まない近似）。
  */
-const PRIOR_WEIGHT = 2; // 中立（50点）方向への引き。1件で60点になる値
-const DECAY_DAYS = 365; // 鮮度の減衰。1年で重み約37%
+const PRIOR_WEIGHT = 0.5; // 中立（50点）方向への引き
+const FRESHNESS_FLOOR = 0.35; // 古くなっても残る重みの下限
+const DECAY_DAYS = 300; // 鮮度の減衰。下限分を除き約300日で37%に
+const SIDE_EXPONENT = 0.75; // 同じ側の報告の効きを緩やかにする指数
 
 function freshnessWeight(observedAt: string, now: Date): number {
   const observed = new Date(`${observedAt}T00:00:00`);
   if (Number.isNaN(observed.getTime())) return 0;
   const ageDays = Math.max(0, (now.getTime() - observed.getTime()) / 86_400_000);
-  return Math.exp(-ageDays / DECAY_DAYS);
+  return FRESHNESS_FLOOR + (1 - FRESHNESS_FLOOR) * Math.exp(-ageDays / DECAY_DAYS);
+}
+
+function scoreFromWeights(yesWeight: number, noWeight: number): number {
+  const yes = yesWeight > 0 ? Math.pow(yesWeight, SIDE_EXPONENT) : 0;
+  const no = noWeight > 0 ? Math.pow(noWeight, SIDE_EXPONENT) : 0;
+  const score = (100 * (PRIOR_WEIGHT + yes)) / (PRIOR_WEIGHT * 2 + yes + no);
+  return Math.round(score * 10) / 10;
 }
 
 export function computeScore(reports: ScoreReport[], now: Date = new Date()): number {
@@ -36,10 +52,7 @@ export function computeScore(reports: ScoreReport[], now: Date = new Date()): nu
     if (report.verdict === 'yes') yesWeight += weight;
     else noWeight += weight;
   }
-  const score =
-    (100 * (PRIOR_WEIGHT + yesWeight)) /
-    (PRIOR_WEIGHT * 2 + yesWeight + noWeight);
-  return Math.round(score * 10) / 10;
+  return scoreFromWeights(yesWeight, noWeight);
 }
 
 /**
@@ -57,10 +70,7 @@ export function verdictScore(
     : 1;
   const yesWeight = ((verdict.yes_pct ?? 50) / 100) * verdict.report_count * decay;
   const noWeight = ((verdict.no_pct ?? 50) / 100) * verdict.report_count * decay;
-  const score =
-    (100 * (PRIOR_WEIGHT + yesWeight)) /
-    (PRIOR_WEIGHT * 2 + yesWeight + noWeight);
-  return Math.round(score * 10) / 10;
+  return scoreFromWeights(yesWeight, noWeight);
 }
 
 /** 50点超＝ありそう、50点未満＝なさそう、50点＝どちらとも言えない */

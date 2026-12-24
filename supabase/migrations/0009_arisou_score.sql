@@ -2,13 +2,18 @@
 -- 0009: ありそうスコア方式への移行
 --
 -- 判定を「あり／なし割合%」から「ありそうスコア（0〜100点、50点が中立）」へ。
---   score = 100 * (2 + yes_weight) / (4 + yes_weight + no_weight)
---   weight = trust_score（非公開） * exp(-経過日数 / 365)
+--   score = 100 * (0.5 + yes_weight^0.75)
+--           / (1 + yes_weight^0.75 + no_weight^0.75)
+--   weight = trust_score（非公開） * (0.35 + 0.65 * exp(-経過日数 / 300))
 --
--- - 新鮮な報告1件で約60点（なしなら約40点）。件数が増えるほど端に近づくが
---   100点／0点にはならない漸近型。
--- - 古い報告は影響が弱くなり、50点方向に戻る。
--- - あり／なしが混ざると相殺し、件数が多くても50点付近に寄る。
+-- - 反対報告がなければ、古い「あり」1件でも「ありそう」側に寄る
+--   （新鮮な1件で約75点、1年前で約69点、2年前で約67点）。
+--   鮮度で重みは弱くなるが、下限0.35があるので消えはしない。
+-- - 古い「あり」の後に新しい「なし」が来ると一気になさそう側へ傾く
+--   （2年前のあり1件＋新鮮ななし1件で約40点）。
+-- - 同じ側の報告は指数0.75で効きが緩やかになる
+--   （古いあり5件＋新鮮ななし1件で約60点）。
+-- - 件数が増えるほど端に近づくが100点／0点にはならない漸近型。
 -- - display_status はスコアで決める（>50 yes / <50 no / =50 mixed）。
 --   「古い」は is_stale（最終確認180日以上）として独立に持つ。
 -- - yes_pct / no_pct は内部用（信頼スコア更新の多数判定）に残す。
@@ -53,13 +58,13 @@ begin
     coalesce(sum(
       case when r.verdict = 'yes' then
         coalesce(s.trust_score, 1.0)
-        * exp(-greatest(0, (current_date - r.observed_at)) / 365.0)
+        * (0.35 + 0.65 * exp(-greatest(0, (current_date - r.observed_at)) / 300.0))
       else 0 end
     ), 0),
     coalesce(sum(
       case when r.verdict = 'no' then
         coalesce(s.trust_score, 1.0)
-        * exp(-greatest(0, (current_date - r.observed_at)) / 365.0)
+        * (0.35 + 0.65 * exp(-greatest(0, (current_date - r.observed_at)) / 300.0))
       else 0 end
     ), 0)
   into v_report_count, v_last_confirmed, v_yes_weight, v_no_weight
@@ -94,9 +99,11 @@ begin
     v_no_pct := 50;
   end if;
 
-  -- ありそうスコア: 中立50点への引き（事前重み2ずつ）を持つ漸近型
+  -- ありそうスコア: 中立50点への引き（事前重み0.5ずつ）を持つ漸近型。
+  -- 同じ側の重み合計は指数0.75で緩やかに効かせる。
   v_score := round(
-    (100 * (2 + v_yes_weight) / (4 + v_yes_weight + v_no_weight))::numeric,
+    (100 * (0.5 + power(v_yes_weight, 0.75))
+      / (1 + power(v_yes_weight, 0.75) + power(v_no_weight, 0.75)))::numeric,
     1
   );
 
