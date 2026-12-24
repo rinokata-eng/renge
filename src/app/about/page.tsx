@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowDown, Lightbulb, Search, Sparkles, Users } from 'lucide-react';
 import { TashikaniMascot } from '@/components/TashikaniMascot';
+import { TashikaniTap } from '@/components/TashikaniTap';
 
 function Step({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
@@ -97,7 +98,7 @@ export default function AboutPage() {
         </div>
         <div className="rounded-2xl border border-[var(--renge-border)] bg-white p-4">
           <div className="flex items-center gap-3">
-            <TashikaniMascot size={48} pose="stand" className="shrink-0" />
+            <TashikaniTap size={48} />
             <h3 className="text-sm font-bold text-[var(--renge-ink)]">タシカニ</h3>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-[var(--renge-muted)]">
