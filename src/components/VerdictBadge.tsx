@@ -1,5 +1,11 @@
 import type { ShopVerdictSummary } from '@/types/database';
-import { isStaleVerdict, verdictCategory } from '@/lib/verdict';
+import {
+  isStaleVerdict,
+  scoreBarColor,
+  scoreLabel,
+  verdictCategory,
+  verdictScore,
+} from '@/lib/verdict';
 
 interface VerdictBadgeProps {
   verdict: ShopVerdictSummary | null;
@@ -10,8 +16,7 @@ export function VerdictBadge({ verdict, size = 'sm' }: VerdictBadgeProps) {
   const reportCount = verdict?.report_count ?? 0;
   const category = verdictCategory(verdict);
   const stale = isStaleVerdict(verdict);
-  const yesPct = verdict?.yes_pct;
-  const noPct = verdict?.no_pct;
+  const score = verdictScore(verdict);
 
   if (reportCount === 0 || category === 'unverified') {
     return (
@@ -20,32 +25,33 @@ export function VerdictBadge({ verdict, size = 'sm' }: VerdictBadgeProps) {
           size === 'lg' ? 'px-3.5 py-1.5 text-sm' : 'px-2.5 py-0.5 text-xs'
         }`}
       >
-        未確認
+        わからない
       </span>
     );
   }
 
-  // あり／なしを主表示にして、古さは補助表示にする
-  const mainLabel =
-    category === 'yes' && (yesPct ?? 0) >= 65
-      ? `あり ${yesPct ?? 0}%`
-      : category === 'no' && (noPct ?? 0) >= 65
-        ? `なし ${noPct ?? 0}%`
-        : `あり ${yesPct ?? 0}% / なし ${noPct ?? 0}%`;
-  const label = stale ? `${mainLabel}（情報が古い）` : mainLabel;
-
+  const label = `${scoreLabel(score)}${stale ? '（情報が古い）' : ''}`;
   const tone =
     category === 'yes'
-      ? 'border-[var(--tashikani-red)] bg-[var(--tashikani-soft)] text-[var(--tashikani-red-dark)]'
+      ? 'text-[var(--tashikani-red-dark)]'
       : category === 'no'
-        ? 'border-[#b8b0b3] bg-[#f4f1f2] text-[#4c4447]'
-        : 'border-[var(--renge-lotus)] bg-[var(--renge-lotus-soft)] text-[var(--renge-ink)]';
+        ? 'text-[#4c4447]'
+        : 'text-[var(--renge-ink)]';
 
   return (
     <span
       className={`inline-flex shrink-0 items-center rounded-full border font-bold ${tone} ${
         size === 'lg' ? 'px-3.5 py-1.5 text-sm' : 'px-2.5 py-0.5 text-xs'
       }`}
+      style={{
+        borderColor: scoreBarColor(score),
+        backgroundColor:
+          category === 'yes'
+            ? 'var(--tashikani-soft)'
+            : category === 'no'
+              ? '#f4f1f2'
+              : 'var(--renge-lotus-soft)',
+      }}
     >
       {label}
     </span>

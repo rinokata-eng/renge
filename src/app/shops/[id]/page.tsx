@@ -4,6 +4,8 @@ import { ArrowLeft, ExternalLink, MapPin } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import type { ShopVerdictSummary } from '@/types/database';
 import { VerdictBadge } from '@/components/VerdictBadge';
+import { ScoreBar } from '@/components/ScoreBar';
+import { computeScore, scoreCardStyle, scoreLabel } from '@/lib/verdict';
 import { TashikaniMascot } from '@/components/TashikaniMascot';
 import { OfftopicReportButton } from '@/components/OfftopicReportButton';
 
@@ -60,9 +62,15 @@ export default async function ShopDetailPage({
     .order('created_at', { ascending: false })
     .limit(30);
 
+  const { data: scoreReports } = await supabase
+    .from('reports')
+    .select('verdict, observed_at')
+    .eq('shop_id', shop.id)
+    .eq('status', 'published');
+
   const reportCount = verdict?.report_count ?? 0;
-  const yesPct = verdict?.yes_pct ?? 0;
-  const noPct = verdict?.no_pct ?? 0;
+  const score = computeScore(scoreReports ?? []);
+  const verdictWithScore = verdict ? { ...verdict, score } : verdict;
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 pb-40 pt-5">
@@ -94,26 +102,34 @@ export default async function ShopDetailPage({
         )}
       </header>
 
-      <section className="mt-5 rounded-2xl border border-[var(--renge-border)] bg-white p-5">
+      <section
+        className="mt-5 rounded-2xl border p-5"
+        style={
+          reportCount > 0
+            ? scoreCardStyle(score)
+            : { backgroundColor: '#ffffff', borderColor: 'var(--renge-border)' }
+        }
+      >
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-bold text-[var(--renge-muted)]">
-            {theme?.target_item ?? '対象アイテム'}の判定
+            {theme?.target_item ?? '対象アイテム'}、ありそう？
           </p>
           <TashikaniMascot size={32} />
         </div>
         <div className="mt-2">
-          <VerdictBadge verdict={verdict} size="lg" />
+          <VerdictBadge verdict={verdictWithScore} size="lg" />
         </div>
         {reportCount > 0 ? (
           <>
-            <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-[var(--renge-bg)]">
-              <div className="bg-[var(--tashikani-red)]" style={{ width: `${yesPct}%` }} />
-              <div className="bg-[#cfc7ca]" style={{ width: `${noPct}%` }} />
+            <p className="mt-3 text-3xl font-black text-[var(--renge-ink)]">
+              {scoreLabel(score)}
+            </p>
+            <div className="mt-3">
+              <ScoreBar score={score} size="lg" showScale />
             </div>
-            <div className="mt-1.5 flex justify-between text-xs font-bold">
-              <span className="text-[var(--tashikani-red-dark)]">あり {yesPct}%</span>
-              <span className="text-[var(--renge-muted)]">なし {noPct}%</span>
-            </div>
+            <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--renge-muted)]">
+              棒が右に伸びるほど「ありそう」、左に寄るほど「なさそう」。報告が増えるほど端に寄り、古い報告は影響が弱くなります。
+            </p>
           </>
         ) : (
           <p className="mt-3 text-xs leading-relaxed text-[var(--renge-muted)]">

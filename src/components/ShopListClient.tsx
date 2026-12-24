@@ -5,15 +5,16 @@ import Link from 'next/link';
 import { ExternalLink, LocateFixed, MapPin, Search } from 'lucide-react';
 import type { ShopWithVerdict } from '@/types/database';
 import { calcDistanceMeters, formatDistance } from '@/lib/geo';
-import { isStaleVerdict, verdictCategory } from '@/lib/verdict';
+import { isStaleVerdict, scoreCardStyle, verdictCategory, verdictScore } from '@/lib/verdict';
 import { VerdictBadge } from './VerdictBadge';
+import { ScoreBar } from './ScoreBar';
 
 type FilterKey = 'all' | 'yes' | 'no' | 'unverified' | 'stale';
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'すべて' },
-  { key: 'yes', label: 'あり' },
-  { key: 'no', label: 'なし' },
+  { key: 'yes', label: 'ありそう' },
+  { key: 'no', label: 'なさそう' },
   { key: 'unverified', label: '未確認' },
   { key: 'stale', label: '古い' },
 ];
@@ -62,8 +63,8 @@ export function ShopListClient({ shops, themeSlug, targetType = 'お店' }: Shop
       const verdict = shop.shop_verdict_cache;
       const category = verdictCategory(verdict);
       const count = verdict?.report_count ?? 0;
-      // あり／なしは%の優劣で分ける。古い情報でも「あり」から外さない。
-      // 「古い」は最終確認180日以上という独立した軸で、あり／なしと重複してよい。
+      // ありそう／なさそうはスコア50点超／未満で分ける。古い情報でも外さない。
+      // 「古い」は最終確認180日以上という独立した軸で、ありそう／なさそうと重複してよい。
       if (filter === 'yes' && category !== 'yes') return false;
       if (filter === 'no' && category !== 'no') return false;
       if (filter === 'unverified' && count > 0) return false;
@@ -75,7 +76,20 @@ export function ShopListClient({ shops, themeSlug, targetType = 'お店' }: Shop
         shop.address.toLowerCase().includes(q)
       );
     });
-    if (!coords) return base;
+    if (!coords) {
+      // ありそうはスコアの高い順、なさそうは低い順に見せる
+      if (filter === 'yes') {
+        return [...base].sort(
+          (a, b) => verdictScore(b.shop_verdict_cache) - verdictScore(a.shop_verdict_cache)
+        );
+      }
+      if (filter === 'no') {
+        return [...base].sort(
+          (a, b) => verdictScore(a.shop_verdict_cache) - verdictScore(b.shop_verdict_cache)
+        );
+      }
+      return base;
+    }
     return [...base].sort((a, b) => {
       const da = a.lat !== null && a.lng !== null ? calcDistanceMeters(coords.lat, coords.lng, a.lat, a.lng) : Number.POSITIVE_INFINITY;
       const db = b.lat !== null && b.lng !== null ? calcDistanceMeters(coords.lat, coords.lng, b.lat, b.lng) : Number.POSITIVE_INFINITY;
@@ -152,7 +166,15 @@ export function ShopListClient({ shops, themeSlug, targetType = 'お店' }: Shop
               ? calcDistanceMeters(coords.lat, coords.lng, shop.lat, shop.lng)
               : null;
           return (
-            <li key={shop.id} className="rounded-2xl border border-[var(--renge-border)] bg-white p-4">
+            <li
+              key={shop.id}
+              className="rounded-2xl border p-4"
+              style={
+                reportCount > 0
+                  ? scoreCardStyle(verdictScore(verdict))
+                  : { backgroundColor: '#ffffff', borderColor: 'var(--renge-border)' }
+              }
+            >
               <Link href={`/shops/${shop.id}`} className="block">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="text-base font-bold leading-snug text-[var(--renge-ink)]">{shop.name}</h2>
@@ -163,6 +185,11 @@ export function ShopListClient({ shops, themeSlug, targetType = 'お店' }: Shop
                   <span className="font-bold text-[var(--renge-ink)]">{shop.area}</span>
                   <span className="truncate">{shop.address}</span>
                 </p>
+                {reportCount > 0 && (
+                  <div className="mt-3">
+                    <ScoreBar score={verdictScore(verdict)} />
+                  </div>
+                )}
                 <div className="mt-3 flex items-center justify-between border-t border-[var(--renge-border)] pt-2.5 text-xs text-[var(--renge-muted)]">
                   <span>
                     報告 {reportCount}件

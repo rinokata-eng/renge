@@ -73,3 +73,18 @@ html, body {
 .tashikani-leg-r { transform-origin: 40px 48px; animation: tashikani-leg-right 260ms ease-in-out infinite; }
 .tashikani-pop-fx { animation: tashikani-pop 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .request-fly-particle { animation: request-fly-out 1400ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* ありそうスコアの横棒：ビヨーンと伸びる */
+@keyframes score-bar-grow {
+  0% { transform: scaleX(0); }
+  60% { transform: scaleX(1.06); }
+  80% { transform: scaleX(0.98); }
+  100% { transform: scaleX(1); }
+}
+.score-bar-fill {
+  transform-origin: left center;
+  animation: score-bar-grow 900ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-bar-fill { animation: none; }
+}

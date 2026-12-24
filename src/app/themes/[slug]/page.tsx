@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import type { ShopWithVerdict } from '@/types/database';
 import { ShopListClient } from '@/components/ShopListClient';
+import { computeScore, type ScoreReport } from '@/lib/verdict';
 
 export const instant = false;
 
@@ -70,12 +71,34 @@ export default async function ThemeDetailPage({
     originatorList = originators.map((o) => ({ id: o.user_id, name: nameMap.get(o.user_id) ?? 'ミッケ' }));
   }
 
-  const normalizedShops: ShopWithVerdict[] = (shops ?? []).map((shop) => ({
-    ...shop,
-    shop_verdict_cache: Array.isArray(shop.shop_verdict_cache)
+  // ありそうスコアは報告一覧（あり／なし＋日付）から計算する。
+  // DBのscoreカラム（migration 0009）が入ったらそちらへ寄せる。
+  const shopIds = (shops ?? []).map((shop) => shop.id);
+  const reportsByShop = new Map<string, ScoreReport[]>();
+  if (shopIds.length > 0) {
+    const { data: scoreReports } = await supabase
+      .from('reports')
+      .select('shop_id, verdict, observed_at')
+      .in('shop_id', shopIds)
+      .eq('status', 'published');
+    for (const report of scoreReports ?? []) {
+      const list = reportsByShop.get(report.shop_id) ?? [];
+      list.push({ verdict: report.verdict, observed_at: report.observed_at });
+      reportsByShop.set(report.shop_id, list);
+    }
+  }
+
+  const normalizedShops: ShopWithVerdict[] = (shops ?? []).map((shop) => {
+    const cache = Array.isArray(shop.shop_verdict_cache)
       ? (shop.shop_verdict_cache[0] ?? null)
-      : shop.shop_verdict_cache,
-  }));
+      : shop.shop_verdict_cache;
+    return {
+      ...shop,
+      shop_verdict_cache: cache
+        ? { ...cache, score: computeScore(reportsByShop.get(shop.id) ?? []) }
+        : cache,
+    };
+  });
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 pb-28 pt-5">
