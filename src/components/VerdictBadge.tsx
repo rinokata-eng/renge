@@ -1,6 +1,5 @@
 import type { ShopVerdictSummary } from '@/types/database';
 import {
-  isStaleVerdict,
   scoreBarColor,
   scoreLabel,
   verdictCategory,
@@ -15,7 +14,6 @@ interface VerdictBadgeProps {
 export function VerdictBadge({ verdict, size = 'sm' }: VerdictBadgeProps) {
   const reportCount = verdict?.report_count ?? 0;
   const category = verdictCategory(verdict);
-  const stale = isStaleVerdict(verdict);
   const score = verdictScore(verdict);
 
   if (reportCount === 0 || category === 'unverified') {
@@ -30,7 +28,7 @@ export function VerdictBadge({ verdict, size = 'sm' }: VerdictBadgeProps) {
     );
   }
 
-  const label = `${scoreLabel(score)}${stale ? '（情報が古い）' : ''}`;
+  const label = scoreLabel(score);
   const tone =
     category === 'yes'
       ? 'text-[var(--tashikani-red-dark)]'

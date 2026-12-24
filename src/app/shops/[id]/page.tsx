@@ -128,7 +128,7 @@ export default async function ShopDetailPage({
               <ScoreBar score={score} size="lg" showScale />
             </div>
             <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--renge-muted)]">
-              棒が右に伸びるほど「ありそう」、左に寄るほど「なさそう」。報告が増えるほど端に寄り、古い報告は影響が弱くなります。
+              棒が右に伸びるほど「ありそう」、左に寄るほど「なさそう」。報告が増えるほど端に寄ります。
             </p>
           </>
         ) : (

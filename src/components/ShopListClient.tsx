@@ -5,18 +5,17 @@ import Link from 'next/link';
 import { ExternalLink, LocateFixed, MapPin, Search } from 'lucide-react';
 import type { ShopWithVerdict } from '@/types/database';
 import { calcDistanceMeters, formatDistance } from '@/lib/geo';
-import { isStaleVerdict, scoreCardStyle, verdictCategory, verdictScore } from '@/lib/verdict';
+import { scoreCardStyle, verdictCategory, verdictScore } from '@/lib/verdict';
 import { VerdictBadge } from './VerdictBadge';
 import { ScoreBar } from './ScoreBar';
 
-type FilterKey = 'all' | 'yes' | 'no' | 'unverified' | 'stale';
+type FilterKey = 'all' | 'yes' | 'no' | 'unverified';
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'すべて' },
   { key: 'yes', label: 'ありそう' },
   { key: 'no', label: 'なさそう' },
   { key: 'unverified', label: '未確認' },
-  { key: 'stale', label: '古い' },
 ];
 
 interface ShopListClientProps {
@@ -63,12 +62,10 @@ export function ShopListClient({ shops, themeSlug, targetType = 'お店' }: Shop
       const verdict = shop.shop_verdict_cache;
       const category = verdictCategory(verdict);
       const count = verdict?.report_count ?? 0;
-      // ありそう／なさそうはスコア50点超／未満で分ける。古い情報でも外さない。
-      // 「古い」は最終確認180日以上という独立した軸で、ありそう／なさそうと重複してよい。
+      // ありそう／なさそうはスコア50点超／未満で分ける。
       if (filter === 'yes' && category !== 'yes') return false;
       if (filter === 'no' && category !== 'no') return false;
       if (filter === 'unverified' && count > 0) return false;
-      if (filter === 'stale' && !isStaleVerdict(verdict)) return false;
       if (!q) return true;
       return (
         shop.name.toLowerCase().includes(q) ||
