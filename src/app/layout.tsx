@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { BottomNav } from '@/components/BottomNav';
 import './globals.css';
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="antialiased">
         {children}
         <BottomNav />
+        <Analytics />
       </body>
     </html>
   );
